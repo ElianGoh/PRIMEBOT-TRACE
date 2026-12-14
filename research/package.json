@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "jsdom": "^29.1.1",
+    "pathfinding": "^0.4.18",
+    "three": "^0.187.0",
+    "urdf-loader": "^0.13.1"
+  }
+}
