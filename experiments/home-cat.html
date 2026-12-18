@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRACE · 写实银渐层猫 (NS11) 家庭场景验证</title>
+<title>TRACE · 写实银渐层猫 (NS11) 卧室场景验证</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -165,8 +165,8 @@ button.active {
 <div class="hud-top">
   <div class="card">
     <div class="brand">TRACE / PHASE 03 · NS11 CAT</div>
-    <h1>写实英短银渐层猫 · 家庭场景验证</h1>
-    <p class="sub">40 根猫科趾行骨架 · 18 层实时 3D 短绒 · 深橄榄翡翠眼 · 6 段烘焙动画</p>
+    <h1>写实英短银渐层猫 · 卧室场景验证</h1>
+    <p class="sub">40 根猫科趾行骨架 · 16 层实时 3D 短绒 · 写实暖光卧室 · 6 段烘焙动画</p>
     <a class="nav-link" href="./replay.html">← 返回证据回放 (replay.html)</a>
   </div>
   <div class="card metrics" id="metrics">
@@ -193,7 +193,7 @@ button.active {
     </div>
     <div class="row" id="cam-buttons">
       <span class="row-label">观察机位</span>
-      <button data-cam="home" class="active">家庭全景</button>
+      <button data-cam="home" class="active">卧室全景</button>
       <button data-cam="closeup">面部特写</button>
       <button data-cam="side">侧面步态</button>
       <button data-cam="back">背部毛色</button>
@@ -416,7 +416,7 @@ function attachSkinnedShellFur(bodyMesh, eyeCentersLocal, layers = 18, furLength
     const shell = new THREE.SkinnedMesh(bodyMesh.geometry, mat);
     shell.name = `NS11FurShell_${i}`;
     shell.castShadow = false;
-    shell.receiveShadow = true;
+    shell.receiveShadow = false;
     shell.frustumCulled = bodyMesh.frustumCulled;
     shell.position.copy(bodyMesh.position);
     shell.quaternion.copy(bodyMesh.quaternion);
@@ -428,120 +428,303 @@ function attachSkinnedShellFur(bodyMesh, eyeCentersLocal, layers = 18, furLength
   return shells;
 }
 
-// --- Build TRACE Home Living/Dining Corner (real metre scale, floor Y = 0) ---
-function buildTraceHomeRoom() {
+// --- Procedural woven linen fabric texture for bedding & rug ---
+function createLinenTexture(baseHex, weaveRgba, repeat = 6) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = weaveRgba;
+  for (let y = 0; y < 256; y += 4) ctx.fillRect(0, y, 256, 1);
+  for (let x = 0; x < 256; x += 4) ctx.fillRect(x, 0, 1, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeat, repeat);
+  return tex;
+}
+
+// --- Build TRACE Cozy Sunlit Bedroom (real metre scale, floor Y = 0) ---
+function buildTraceBedroom() {
   const room = new THREE.Group();
 
   const floorTex = createOakFloorTexture();
   const floorMat = new THREE.MeshStandardMaterial({
     map: floorTex,
-    roughness: 0.68,
+    roughness: 0.66,
     metalness: 0.0,
   });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2), floorMat);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 8.0), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0;
   floor.receiveShadow = true;
   room.add(floor);
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xeae4d9, roughness: 0.92, metalness: 0.0 });
-  const sideWallMat = new THREE.MeshStandardMaterial({ color: 0xe1d9cc, roughness: 0.92, metalness: 0.0 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.65, metalness: 0.0 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xebe4d8, roughness: 0.92, metalness: 0.0 });
+  const sideWallMat = new THREE.MeshStandardMaterial({ color: 0xe3dbce, roughness: 0.92, metalness: 0.0 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xf5f1e9, roughness: 0.62, metalness: 0.0 });
+  const oakMat = new THREE.MeshStandardMaterial({ color: 0xb78e64, roughness: 0.56, metalness: 0.0 });
+  const walnutMat = new THREE.MeshStandardMaterial({ color: 0x8d6846, roughness: 0.58, metalness: 0.0 });
+  const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.40, metalness: 0.65 });
 
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.8), wallMat);
-  backWall.position.set(0, 1.4, -1.65);
+  // Back & Left bedroom walls
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.9), wallMat);
+  backWall.position.set(0, 1.45, -2.05);
   backWall.receiveShadow = true;
   room.add(backWall);
 
-  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.8), sideWallMat);
+  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.9), sideWallMat);
   leftWall.rotation.y = Math.PI / 2;
-  leftWall.position.set(-2.2, 1.4, 0.5);
+  leftWall.position.set(-2.25, 1.45, 0.5);
   leftWall.receiveShadow = true;
   room.add(leftWall);
 
   // Baseboards
-  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.09, 0.025), trimMat);
-  bbBack.position.set(0, 0.045, -1.638);
+  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.095, 0.025), trimMat);
+  bbBack.position.set(0, 0.0475, -2.038);
   room.add(bbBack);
-  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.09, 7.2), trimMat);
-  bbLeft.position.set(-2.188, 0.045, 0.5);
+  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.095, 8.0), trimMat);
+  bbLeft.position.set(-2.238, 0.0475, 0.5);
   room.add(bbLeft);
 
-  // Warm dining / side table (real scale: 0.72 m height) in background-left
-  const oakMat = new THREE.MeshStandardMaterial({ color: 0xb58d63, roughness: 0.58, metalness: 0.0 });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x2c3230, roughness: 0.42, metalness: 0.65 });
-  const table = new THREE.Group();
-  table.position.set(-0.95, 0, -0.92);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.036, 0.66), oakMat);
-  top.position.y = 0.72;
-  top.castShadow = true;
-  top.receiveShadow = true;
-  table.add(top);
-  for (const [lx, lz] of [[-0.50, -0.26], [0.50, -0.26], [-0.50, 0.26], [0.50, 0.26]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.705, 12), darkMetal);
-    leg.position.set(lx, 0.3525, lz);
-    leg.castShadow = true;
-    leg.receiveShadow = true;
-    table.add(leg);
+  // --- Framed Bedroom Window with Sheer Linen Curtains on Left Wall ---
+  const winGroup = new THREE.Group();
+  winGroup.position.set(-2.23, 1.46, -0.35);
+  winGroup.rotation.y = Math.PI / 2;
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0xf4f8fc });
+  const skyPane = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.38), skyMat);
+  skyPane.position.z = 0.005;
+  winGroup.add(skyPane);
+  // Window frame & mullions
+  for (const [w, h, x, y] of [
+    [1.46, 0.06, 0, 0.72], [1.46, 0.07, 0, -0.72],
+    [0.06, 1.44, -0.70, 0], [0.06, 1.44, 0.70, 0],
+    [0.03, 1.38, 0, 0], [1.38, 0.03, 0, 0.14],
+  ]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), trimMat);
+    bar.position.set(x, y, 0.02);
+    winGroup.add(bar);
   }
-  // Glazed ceramic cup on table (TRACE tabletop prop)
-  const cupMat = new THREE.MeshStandardMaterial({ color: 0xf0ece3, roughness: 0.22, metalness: 0.02 });
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.033, 0.088, 20), cupMat);
-  cup.position.set(0.24, 0.738 + 0.044, 0.12);
-  cup.castShadow = true;
-  table.add(cup);
-  // Hardcover book on table
-  const bookMat = new THREE.MeshStandardMaterial({ color: 0x3b5950, roughness: 0.78 });
-  const book = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.024, 0.16), bookMat);
-  book.position.set(-0.18, 0.738 + 0.012, 0.06);
-  book.rotation.y = 0.18;
-  book.castShadow = true;
-  table.add(book);
-  room.add(table);
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.04, 0.14), oakMat);
+  sill.position.set(0, -0.74, 0.06);
+  sill.castShadow = true;
+  winGroup.add(sill);
+  // Curtain rod + translucent sheer linen drapes
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.82, 12), bronzeMat);
+  rod.rotation.z = Math.PI / 2;
+  rod.position.set(0, 0.84, 0.09);
+  winGroup.add(rod);
+  const curtainMat = new THREE.MeshStandardMaterial({
+    color: 0xf7f4ee,
+    roughness: 0.92,
+    transparent: true,
+    opacity: 0.76,
+    side: THREE.DoubleSide,
+  });
+  for (const cx of [-0.66, 0.66]) {
+    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.22, 0.045), curtainMat);
+    drape.position.set(cx, -0.28, 0.09);
+    drape.castShadow = true;
+    winGroup.add(drape);
+  }
+  room.add(winGroup);
 
-  // Low console cabinet against back wall (background-right)
-  const cabinet = new THREE.Group();
-  cabinet.position.set(0.95, 0, -1.36);
-  const cabBody = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.44, 0.38), oakMat);
-  cabBody.position.y = 0.34;
-  cabBody.castShadow = true;
-  cabBody.receiveShadow = true;
-  cabinet.add(cabBody);
-  for (const [lx, lz] of [[-0.50, -0.13], [0.50, -0.13], [-0.50, 0.13], [0.50, 0.13]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.12, 10), darkMetal);
+  // --- Cozy Oak Platform Bed (back-left, real scale 1.48 m x 1.98 m) ---
+  const bed = new THREE.Group();
+  bed.position.set(-1.12, 0, -1.08);
+  // Headboard with subtle slatted oak panels
+  const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.96, 0.055), oakMat);
+  headboard.position.set(0, 0.56, -0.94);
+  headboard.castShadow = true;
+  headboard.receiveShadow = true;
+  bed.add(headboard);
+  // Bed frame base
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.16, 1.96), oakMat);
+  frame.position.set(0, 0.24, 0.0);
+  frame.castShadow = true;
+  frame.receiveShadow = true;
+  bed.add(frame);
+  for (const [lx, lz] of [[-0.68, -0.88], [0.68, -0.88], [-0.68, 0.88], [0.68, 0.88]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.018, 0.16, 12), walnutMat);
+    leg.position.set(lx, 0.08, lz);
+    leg.castShadow = true;
+    bed.add(leg);
+  }
+  // Mattress (warm cream cotton)
+  const mattressMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#f2ede4', 'rgba(180,170,155,0.14)', 8),
+    roughness: 0.94,
+  });
+  const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.20, 1.88), mattressMat);
+  mattress.position.set(0, 0.42, 0.01);
+  mattress.castShadow = true;
+  mattress.receiveShadow = true;
+  bed.add(mattress);
+  // Soft sage-oatmeal linen duvet covering lower 72% of mattress
+  const duvetMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#c9cfc4', 'rgba(110,120,108,0.18)', 7),
+    roughness: 0.96,
+  });
+  const duvet = new THREE.Mesh(new THREE.BoxGeometry(1.49, 0.13, 1.34), duvetMat);
+  duvet.position.set(0, 0.48, 0.30);
+  duvet.castShadow = true;
+  duvet.receiveShadow = true;
+  bed.add(duvet);
+  // Folded warm terracotta-oat knit throw blanket at foot of bed
+  const throwMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#c59f82', 'rgba(115,82,58,0.22)', 6),
+    roughness: 0.95,
+  });
+  const throwBlanket = new THREE.Mesh(new THREE.BoxGeometry(1.51, 0.06, 0.42), throwMat);
+  throwBlanket.position.set(0, 0.54, 0.72);
+  throwBlanket.castShadow = true;
+  throwBlanket.receiveShadow = true;
+  bed.add(throwBlanket);
+  // Two plump pillows leaning gently against headboard
+  const pillowMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.94 });
+  for (const px of [-0.34, 0.34]) {
+    const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), pillowMat);
+    pillow.scale.set(1.12, 0.44, 0.66);
+    pillow.position.set(px, 0.60, -0.70);
+    pillow.rotation.x = 0.24;
+    pillow.castShadow = true;
+    pillow.receiveShadow = true;
+    bed.add(pillow);
+  }
+  room.add(bed);
+
+  // --- Bedside Nightstand + Warm Glowing Lamp + Ceramic Mug & Book ---
+  const night = new THREE.Group();
+  night.position.set(0.05, 0, -1.78);
+  const nBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.40, 0.38), oakMat);
+  nBody.position.y = 0.32;
+  nBody.castShadow = true;
+  nBody.receiveShadow = true;
+  night.add(nBody);
+  for (const [lx, lz] of [[-0.18, -0.14], [0.18, -0.14], [-0.18, 0.14], [0.18, 0.14]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.12, 10), walnutMat);
     leg.position.set(lx, 0.06, lz);
     leg.castShadow = true;
-    cabinet.add(leg);
+    night.add(leg);
   }
-  // Small potted plant on cabinet for natural indoor warmth
-  const potMat = new THREE.MeshStandardMaterial({ color: 0xd9cfc2, roughness: 0.55 });
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.12, 18), potMat);
-  pot.position.set(0.32, 0.56 + 0.06, 0.0);
-  pot.castShadow = true;
-  cabinet.add(pot);
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4b6e52, roughness: 0.65 });
-  for (let i = 0; i < 6; i++) {
-    const ang = (i / 6) * Math.PI * 2;
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), leafMat);
-    leaf.scale.set(0.55, 1.35, 0.35);
-    leaf.position.set(0.32 + Math.cos(ang) * 0.045, 0.72 + (i % 2) * 0.03, Math.sin(ang) * 0.045);
-    leaf.rotation.set(Math.sin(ang) * 0.4, ang, Math.cos(ang) * 0.4);
-    leaf.castShadow = true;
-    cabinet.add(leaf);
+  // Drawer pulls
+  for (const dy of [0.23, 0.41]) {
+    const pull = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.012, 0.016), bronzeMat);
+    pull.position.set(0, dy, 0.195);
+    night.add(pull);
   }
-  room.add(cabinet);
+  // Bedside warm table lamp
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.13, 18), new THREE.MeshStandardMaterial({ color: 0xd9cfc2, roughness: 0.45 }));
+  lampBase.position.set(-0.08, 0.52 + 0.065, -0.04);
+  lampBase.castShadow = true;
+  night.add(lampBase);
+  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 10), bronzeMat);
+  lampStem.position.set(-0.08, 0.68, -0.04);
+  night.add(lampStem);
+  const shadeMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3de,
+    emissive: 0xffd194,
+    emissiveIntensity: 0.65,
+    roughness: 0.85,
+  });
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.125, 0.17, 22, 1, true), shadeMat);
+  shade.material.side = THREE.DoubleSide;
+  shade.position.set(-0.08, 0.77, -0.04);
+  night.add(shade);
+  // Warm bedside lamp glow
+  const lampGlow = new THREE.PointLight(0xffd7a3, 1.35, 3.6, 1.8);
+  lampGlow.position.set(-0.08, 0.76, -0.04);
+  night.add(lampGlow);
+  // Ceramic cup & hardcover book on nightstand
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.031, 0.082, 18), new THREE.MeshStandardMaterial({ color: 0xf0ece3, roughness: 0.22 }));
+  cup.position.set(0.13, 0.52 + 0.041, 0.08);
+  cup.castShadow = true;
+  night.add(cup);
+  const book = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.022, 0.14), new THREE.MeshStandardMaterial({ color: 0x3b5950, roughness: 0.78 }));
+  book.position.set(0.06, 0.52 + 0.011, 0.06);
+  book.rotation.y = 0.22;
+  book.castShadow = true;
+  night.add(book);
+  room.add(night);
 
-  // Subtle woven linen area rug placed slightly behind/under table so cat paws rest cleanly on oak floor
-  const rugMat = new THREE.MeshStandardMaterial({ color: 0xd8d0c3, roughness: 0.96, metalness: 0.0 });
-  const rug = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.004, 1.15), rugMat);
-  rug.position.set(-0.85, 0.002, -0.82);
+  // --- Bedroom Dresser + Potted Plant (background-right) ---
+  const dresser = new THREE.Group();
+  dresser.position.set(1.22, 0, -1.78);
+  const dBody = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.68, 0.42), oakMat);
+  dBody.position.y = 0.44;
+  dBody.castShadow = true;
+  dBody.receiveShadow = true;
+  dresser.add(dBody);
+  for (const [lx, lz] of [[-0.48, -0.15], [0.48, -0.15], [-0.48, 0.15], [0.48, 0.15]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.10, 10), walnutMat);
+    leg.position.set(lx, 0.05, lz);
+    dresser.add(leg);
+  }
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.058, 0.13, 18), new THREE.MeshStandardMaterial({ color: 0xd9cfc2, roughness: 0.55 }));
+  pot.position.set(-0.28, 0.78 + 0.065, 0.0);
+  pot.castShadow = true;
+  dresser.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4b6e52, roughness: 0.65 });
+  for (let i = 0; i < 7; i++) {
+    const ang = (i / 7) * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), leafMat);
+    leaf.scale.set(0.55, 1.4, 0.35);
+    leaf.position.set(-0.28 + Math.cos(ang) * 0.048, 0.96 + (i % 2) * 0.03, Math.sin(ang) * 0.048);
+    leaf.rotation.set(Math.sin(ang) * 0.42, ang, Math.cos(ang) * 0.42);
+    leaf.castShadow = true;
+    dresser.add(leaf);
+  }
+  room.add(dresser);
+
+  // --- Framed Minimalist Wall Art above Bed ---
+  const artFrame = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.48, 0.024), walnutMat);
+  artFrame.position.set(-1.12, 1.56, -2.035);
+  artFrame.castShadow = true;
+  room.add(artFrame);
+  const artCanvas = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.40), new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.9 }));
+  artCanvas.position.set(-1.12, 1.56, -2.021);
+  room.add(artCanvas);
+  const artShape = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), new THREE.MeshStandardMaterial({ color: 0x9aa99b, roughness: 0.9 }));
+  artShape.position.set(-1.18, 1.58, -2.019);
+  room.add(artShape);
+
+  // --- Cozy Round Cat Bed Cushion near Nightstand ---
+  const catBed = new THREE.Group();
+  catBed.position.set(0.58, 0, -0.92);
+  const cushionMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#dfd8cc', 'rgba(130,120,108,0.16)', 5),
+    roughness: 0.96,
+  });
+  const rimCushion = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.068, 14, 28), cushionMat);
+  rimCushion.rotation.x = Math.PI / 2;
+  rimCushion.position.y = 0.068;
+  rimCushion.castShadow = true;
+  rimCushion.receiveShadow = true;
+  catBed.add(rimCushion);
+  const innerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.055, 24), new THREE.MeshStandardMaterial({ color: 0xede8df, roughness: 0.96 }));
+  innerPad.position.y = 0.028;
+  innerPad.receiveShadow = true;
+  catBed.add(innerPad);
+  room.add(catBed);
+
+  // --- Soft Woven Bedside Wool Rug (under bed edge so cat stands cleanly on oak floor at Y = 0) ---
+  const rugMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#dbd3c5', 'rgba(140,128,112,0.20)', 10),
+    roughness: 0.97,
+    metalness: 0.0,
+  });
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.004, 1.35), rugMat);
+  rug.position.set(-0.62, 0.002, -0.96);
   rug.receiveShadow = true;
   room.add(rug);
 
   return room;
 }
 
-scene.add(buildTraceHomeRoom());
+scene.add(buildTraceBedroom());
 
 // --- Lighting: natural warm afternoon window key + cool sky bounce + gentle rim ---
 const hemi = new THREE.HemisphereLight(0xf6f4ef, 0xb89f85, 0.85);
@@ -578,7 +761,7 @@ scene.add(contactShadow);
 
 // --- Camera presets (cat faces +Z after glTF export from Blender -Y) ---
 const CAM_PRESETS = {
-  home:    { pos: [0.68, 0.44, 0.86], target: [0.0, 0.17, 0.02] },
+  home:    { pos: [0.92, 0.54, 1.14], target: [-0.14, 0.24, -0.22] },
   closeup: { pos: [0.16, 0.30, 0.50], target: [0.0, 0.25, 0.16] },
   side:    { pos: [0.92, 0.23, 0.04], target: [0.0, 0.17, 0.02] },
   back:    { pos: [-0.62, 0.42, -0.68], target: [0.0, 0.18, 0.0] },
@@ -679,7 +862,7 @@ loader.load(
           eyeCentersLocal.push(wp.applyMatrix4(invBody));
         }
       }
-      furShells = attachSkinnedShellFur(furBodyMesh, eyeCentersLocal, 18, 0.0085);
+      furShells = attachSkinnedShellFur(furBodyMesh, eyeCentersLocal, 16, 0.0085);
     }
 
     // Build real-time SkeletonHelper overlay (40 digitigrade feline bones, X-ray readable)

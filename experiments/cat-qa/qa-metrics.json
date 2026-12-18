@@ -19,10 +19,10 @@
       "TailWag",
       "Walk"
     ],
-    "fps": 81,
-    "frameMs": 12.3,
+    "fps": 84,
+    "frameMs": 11.9,
     "activeClip": "Idle_Breathe",
-    "p95Ms": 48.4
+    "p95Ms": 26.6
   },
   "clipChecks": {
     "Idle_Breathe": true,
