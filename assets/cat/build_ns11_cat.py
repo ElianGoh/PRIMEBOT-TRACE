@@ -287,25 +287,40 @@ def build_ns11_textures(pos_map, nrm_map, res=2048):
 
 
 def build_emerald_iris_texture(res=512):
-    """Authentic NS11 emerald-green iris with fine radial stroma, dark limbal ring, and oval pupil."""
+    """Authentic soulful NS11 sage-emerald iris: large centered round-oval pupil, muted olive-emerald stroma,
+    soft upper-lid shadow, dark charcoal limbal ring, and subtle window catchlight."""
     yy, xx = np.meshgrid(np.linspace(-1.0, 1.0, res), np.linspace(-1.0, 1.0, res))
-    r = np.hypot(xx, yy)
-    ang = np.arctan2(yy, xx)
-    tex = 0.58 * fbm_2d(ang * 26.0, r * 14.0, octaves=3, seed=41) + 0.42 * value_noise_2d(ang * 68.0, r * 30.0, seed=83)
+    # Slightly lift pupil center (+0.04 in yy) so the cat gazes warmly forward instead of downward
+    yc = yy - 0.04
+    r = np.hypot(xx, yc)
+    ang = np.arctan2(yc, xx)
+    tex = 0.55 * fbm_2d(ang * 24.0, r * 12.0, octaves=3, seed=41) + 0.45 * value_noise_2d(ang * 64.0, r * 28.0, seed=83)
 
-    pupil = 1.0 - smoothstep(0.86, 1.01, np.hypot(xx / 0.40, yy / 0.48))
-    inner_col = np.array([0.54, 0.72, 0.44], dtype=np.float32)
-    mid_col = np.array([0.28, 0.52, 0.30], dtype=np.float32)
-    outer_col = np.array([0.09, 0.16, 0.10], dtype=np.float32)
-    limbal = smoothstep(0.76, 0.94, r)
-    t_mid = smoothstep(0.40, 0.76, r)
+    # Large soulful indoor cat pupil (round-oval, ~58% of iris diameter — cute & natural, never creepy!)
+    pupil = 1.0 - smoothstep(0.90, 1.03, np.hypot(xx / 0.50, yc / 0.56))
+    # Muted natural olive-sage-emerald palette (stored as sRGB-ready values, never neon green!)
+    inner_col = np.array([0.46, 0.54, 0.36], dtype=np.float32)   # warm sage-olive near pupil
+    mid_col = np.array([0.27, 0.38, 0.25], dtype=np.float32)     # calm deep emerald-green
+    outer_col = np.array([0.06, 0.09, 0.07], dtype=np.float32)   # rich dark limbal ring
+    limbal = smoothstep(0.76, 0.93, r)
+    t_mid = smoothstep(0.46, 0.78, r)
 
-    iris = (inner_col * (1.0 - t_mid[..., None]) + mid_col * t_mid[..., None]) * (0.78 + 0.40 * tex[..., None])
-    iris *= (1.0 - 0.34 * smoothstep(0.48, 0.92, yy))[..., None]
+    iris = (inner_col * (1.0 - t_mid[..., None]) + mid_col * t_mid[..., None]) * (0.76 + 0.36 * tex[..., None])
+    # Soft natural upper-eyelid shadow across top of iris for depth & warmth
+    upper_shadow = smoothstep(0.18, 0.88, yy)
+    iris *= (1.0 - 0.52 * upper_shadow)[..., None]
     iris = iris * (1.0 - limbal[..., None]) + outer_col * limbal[..., None]
-    sclera_dark = smoothstep(0.92, 1.0, r)
-    iris = iris * (1.0 - sclera_dark[..., None]) + np.array([0.05, 0.05, 0.06], dtype=np.float32) * sclera_dark[..., None]
-    return np.clip(iris * (1.0 - pupil[..., None]) + np.array([0.012, 0.012, 0.016], dtype=np.float32) * pupil[..., None], 0.0, 1.0)
+    sclera_dark = smoothstep(0.91, 1.0, r)
+    iris = iris * (1.0 - sclera_dark[..., None]) + np.array([0.035, 0.035, 0.04], dtype=np.float32) * sclera_dark[..., None]
+
+    # Deep glossy black pupil
+    col = iris * (1.0 - pupil[..., None]) + np.array([0.015, 0.015, 0.02], dtype=np.float32) * pupil[..., None]
+
+    # Subtle soft window catchlight (upper-left) + tiny secondary bounce (lower-right) for lifelike wet cornea
+    c1 = np.exp(-((((xx + 0.24) / 0.14) ** 2) + (((yc - 0.26) / 0.12) ** 2))) * 0.85
+    c2 = np.exp(-((((xx - 0.22) / 0.07) ** 2) + (((yc + 0.22) / 0.07) ** 2))) * 0.24
+    col = col + np.array([0.98, 0.99, 1.0], dtype=np.float32) * np.clip(c1 + c2, 0.0, 0.90)[..., None]
+    return np.clip(col, 0.0, 1.0)
 
 
 def np_to_blender_image(name, rgb, colorspace="sRGB", fmt="PNG"):
@@ -423,9 +438,10 @@ def build_eyes_and_whiskers(iris_img, scale, min_z):
     liner_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.45
 
     parts = {}
-    radius = 0.051 * scale
-    for side, ex in (("L", 0.0865), ("R", -0.0885)):
-        c = to_m(ex, -0.848, 0.422)
+    # Slightly recessed, well-proportioned British Shorthair eyes (no bulging marble look!)
+    radius = 0.0475 * scale
+    for side, ex in (("L", 0.0860), ("R", -0.0880)):
+        c = to_m(ex, -0.836, 0.415)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, radius=radius, location=c)
         eye = bpy.context.active_object
         eye.name = f"EyeMesh{side}"
@@ -436,23 +452,24 @@ def build_eyes_and_whiskers(iris_img, scale, min_z):
             for li in poly.loop_indices:
                 co = m.vertices[m.loops[li].vertex_index].co
                 uv[li].uv = (
-                    max(0.0, min(1.0, 0.5 + (co.x / (radius * 0.90)) * 0.5)),
-                    max(0.0, min(1.0, 0.5 + (co.z / (radius * 0.90)) * 0.5)),
+                    max(0.0, min(1.0, 0.5 + (co.x / (radius * 0.86)) * 0.5)),
+                    max(0.0, min(1.0, 0.5 + (co.z / (radius * 0.86)) * 0.5)),
                 )
             poly.use_smooth = True
         parts[f"Eye{side}"] = eye
 
+        # Slim, flush dark-charcoal inner eyeliner hugging the eye socket (not a protruding thick grey ring!)
         bpy.ops.mesh.primitive_torus_add(
             major_segments=28,
             minor_segments=8,
-            major_radius=radius * 0.94,
-            minor_radius=0.0055 * scale,
-            location=c + Vector((0, -0.022 * scale, 0)),
+            major_radius=radius * 0.96,
+            minor_radius=0.0026 * scale,
+            location=c + Vector((0, -0.009 * scale, 0.001 * scale)),
             rotation=(math.pi / 2, 0, 0),
         )
         rim = bpy.context.active_object
         rim.name = f"Eyeliner{side}"
-        rim.scale = (1.02, 0.96, 0.86)
+        rim.scale = (1.00, 0.94, 0.88)
         rim.data.materials.append(liner_mat)
         for p in rim.data.polygons:
             p.use_smooth = True

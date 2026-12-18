@@ -291,6 +291,141 @@ function createSoftShadowTex() {
   return tex;
 }
 
+// Attach 18 real-time skinned 3D tapered-cone fur shells sharing the exact skeleton of NS11CatBody
+// Analytical hash-cell cones avoid mipmap blur; exact 3D eye-sphere clearance keeps eyes 100% unobstructed!
+function attachSkinnedShellFur(bodyMesh, eyeCentersLocal, layers = 18, furLength = 0.0085) {
+  bodyMesh.geometry.computeBoundingBox();
+  const bb = bodyMesh.geometry.boundingBox;
+  const boxMin = bb.min.clone();
+  const boxSize = bb.max.clone().sub(bb.min).max(new THREE.Vector3(1e-4, 1e-4, 1e-4));
+  const baseMat = bodyMesh.material;
+  const eyeL = eyeCentersLocal[0] || new THREE.Vector3(0.025, 0.25, 0.23);
+  const eyeR = eyeCentersLocal[1] || new THREE.Vector3(-0.025, 0.25, 0.23);
+  const shells = [];
+
+  for (let i = 1; i <= layers; i++) {
+    const h = i / layers;
+    const mat = new THREE.MeshStandardMaterial({
+      map: baseMat.map || null,
+      roughness: 0.95,
+      metalness: 0.0,
+      side: THREE.FrontSide,
+    });
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.uShellHeight = { value: h };
+      shader.uniforms.uFurLength = { value: furLength };
+      shader.uniforms.uBoxMin = { value: boxMin };
+      shader.uniforms.uBoxSize = { value: boxSize };
+      shader.uniforms.uEyeL = { value: eyeL };
+      shader.uniforms.uEyeR = { value: eyeR };
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uShellHeight;
+          uniform float uFurLength;
+          uniform vec3 uBoxMin;
+          uniform vec3 uBoxSize;
+          uniform vec3 uEyeL;
+          uniform vec3 uEyeR;
+          varying float vFurMask;
+          varying float vEyeClear;`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vec3 pNorm = (position - uBoxMin) / uBoxSize;
+          // Exact 3D spherical clearance around both eyeballs so fur NEVER pokes into the eyes!
+          float dEye = min(distance(position, uEyeL), distance(position, uEyeR));
+          vEyeClear = smoothstep(0.018, 0.036, dEye);
+          // Slightly shorter velvet plush on face & paws, fullest plush on body/back/tail
+          float faceVelvet = smoothstep(0.68, 0.85, pNorm.z);
+          float pawShort = 1.0 - smoothstep(0.02, 0.12, pNorm.y);
+          float tailBoost = 1.0 + 0.25 * (1.0 - smoothstep(0.08, 0.28, pNorm.z));
+          vFurMask = clamp((1.0 - 0.42 * faceVelvet - 0.45 * pawShort) * tailBoost * vEyeClear, 0.0, 1.25);`
+        )
+        .replace(
+          '#include <project_vertex>',
+          `vec3 furDir = normalize(objectNormal);
+          float shellOffset = uFurLength * vFurMask * uShellHeight;
+          // Soft gravity + gentle coat flow along outer tips
+          transformed += furDir * shellOffset + vec3(0.0, -0.0018 * uShellHeight * uShellHeight * vFurMask, -0.0014 * uShellHeight * vFurMask);
+          #include <project_vertex>`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uShellHeight;
+          varying float vFurMask;
+          varying float vEyeClear;
+          float furHash(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          vec2 furHash2(vec2 p) {
+            return vec2(furHash(p), furHash(p + vec2(37.1, 17.3)));
+          }`
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          // Keep eyeballs & pink nose leather 100% crisp and unobstructed
+          if (vEyeClear < 0.12) discard;
+          float isNose = smoothstep(0.05, 0.12, diffuseColor.r - max(diffuseColor.g, diffuseColor.b));
+          if (isNose > 0.40) discard;
+
+          // Fine dense British Shorthair velvet plush cones (320 cells across UV -> soft & velvety, never spiky!)
+          vec2 gridUv = vMapUv * 320.0;
+          vec2 cellId = floor(gridUv);
+          vec2 localUv = fract(gridUv) - 0.5;
+          vec2 jitter = (furHash2(cellId) - 0.5) * 0.40;
+          float distToStrand = length(localUv - jitter);
+
+          float clump = 0.76 + 0.24 * furHash(floor(vMapUv * 60.0));
+          float strandMaxH = (0.38 + 0.62 * furHash(cellId + 11.7)) * clump;
+          float maxRadius = 0.64 * max(0.0, 1.0 - (uShellHeight / max(strandMaxH, 0.01)));
+          if (distToStrand > maxRadius) discard;
+
+          // Authentic NS11 double-coat: snowy white inner shaft + rich smoky charcoal tips on dorsal shading!
+          vec3 baseCol = diffuseColor.rgb;
+          float tipTone = smoothstep(0.25, 0.90, uShellHeight);
+          vec3 innerWhite = mix(baseCol, vec3(0.93, 0.93, 0.92), 0.32);
+          vec3 outerTip = baseCol * mix(1.0, 0.85, clamp(1.0 - dot(baseCol, vec3(0.333)), 0.0, 1.0) * 1.5);
+          diffuseColor.rgb = mix(innerWhite, outerTip, tipTone);
+
+          // Plush root ambient occlusion between strands gives real tactile 3D velvet-fur depth
+          float rootAO = mix(0.68, 1.03, pow(uShellHeight, 0.62));
+          diffuseColor.rgb *= rootAO;`
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `// Soft backlit velvet scatter on fuzzy silhouette tips
+          float rim = pow(1.0 - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 2.5);
+          gl_FragColor.rgb += vec3(0.11, 0.11, 0.10) * rim * uShellHeight;
+          #include <dithering_fragment>`
+        );
+    };
+    mat.customProgramCacheKey = () => `ns11-velvet-fur-v4-${i}`;
+
+    const shell = new THREE.SkinnedMesh(bodyMesh.geometry, mat);
+    shell.name = `NS11FurShell_${i}`;
+    shell.castShadow = false;
+    shell.receiveShadow = true;
+    shell.frustumCulled = bodyMesh.frustumCulled;
+    shell.position.copy(bodyMesh.position);
+    shell.quaternion.copy(bodyMesh.quaternion);
+    shell.scale.copy(bodyMesh.scale);
+    shell.bind(bodyMesh.skeleton, bodyMesh.bindMatrix);
+    bodyMesh.parent.add(shell);
+    shells.push(shell);
+  }
+  return shells;
+}
+
 // --- Build TRACE Home Living/Dining Corner (real metre scale, floor Y = 0) ---
 function buildTraceHomeRoom() {
   const room = new THREE.Group();
@@ -495,6 +630,7 @@ loader.load(
     catRoot = gltf.scene;
     let totalTris = 0;
     const boneSet = new Set();
+    let furBodyMesh = null;
 
     catRoot.traverse(obj => {
       if (obj.isMesh) {
@@ -511,17 +647,34 @@ loader.load(
         mats.forEach(m => {
           if (!m) return;
           if (m.name === 'NS11SilverCoat') {
-            m.roughness = Math.max(m.roughness ?? 0.86, 0.84);
+            m.roughness = Math.max(m.roughness ?? 0.90, 0.90);
             m.metalness = 0.0;
-          } else if (m.name === 'NS11EmeraldEye') {
-            m.roughness = 0.05;
+            if (obj.isSkinnedMesh) furBodyMesh = obj;
+          } else if (m.name === 'NS11EmeraldIris' || m.name === 'NS11EmeraldEye') {
+            m.roughness = 0.04;
             m.metalness = 0.0;
-            m.envMapIntensity = 1.45;
+            m.envMapIntensity = 1.25;
           }
         });
       }
       if (obj.isBone) boneSet.add(obj);
     });
+
+    // Attach 18 real-time skinned 3D velvet plush fur shells with exact eye-sphere clearance
+    if (furBodyMesh) {
+      catRoot.updateMatrixWorld(true);
+      const invBody = furBodyMesh.matrixWorld.clone().invert();
+      const eyeCentersLocal = [];
+      for (const eyeName of ['EyeMeshL', 'EyeMeshR']) {
+        const em = catRoot.getObjectByName(eyeName);
+        if (em) {
+          const wp = new THREE.Vector3();
+          em.getWorldPosition(wp);
+          eyeCentersLocal.push(wp.applyMatrix4(invBody));
+        }
+      }
+      attachSkinnedShellFur(furBodyMesh, eyeCentersLocal, 18, 0.0085);
+    }
 
     // Ground standing rest pose flush at Y = 0
     catRoot.updateMatrixWorld(true);
