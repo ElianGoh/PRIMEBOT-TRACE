@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE · 写实银渐层猫 (NS11) 家庭场景验证</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e1815;
+  --panel: rgba(16, 28, 24, 0.86);
+  --ink: #e9f2f0;
+  --muted: #9eb7b2;
+  --accent: #9af2ce;
+  --line: rgba(154, 242, 206, 0.22);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+#viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hud-top {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+.card {
+  pointer-events: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.brand {
+  color: var(--accent);
+  letter-spacing: 0.22em;
+  font: 700 11px Consolas, monospace;
+}
+h1 {
+  margin: 4px 0 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.nav-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 12px;
+  border-bottom: 1px dashed rgba(154, 242, 206, 0.45);
+}
+.nav-link:hover { border-bottom-style: solid; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px 16px;
+  font: 12px/1.5 Consolas, monospace;
+}
+.metrics span.k { color: var(--muted); }
+.metrics span.v { color: var(--accent); text-align: right; font-weight: 700; }
+.hud-bottom {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.row-label {
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 56px;
+}
+button {
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(32, 52, 46, 0.85);
+  color: var(--ink);
+  font: 12px/1 "Microsoft YaHei", system-ui, sans-serif;
+  padding: 7px 11px;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+button:hover {
+  background: rgba(48, 82, 71, 0.92);
+  border-color: var(--accent);
+}
+button.active {
+  background: var(--accent);
+  color: #0e241d;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+#status {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font: 13px Consolas, monospace;
+  z-index: 20;
+}
+#status.hidden { display: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../research/node_modules/three/build/three.module.js",
+    "three/addons/": "../research/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="viewport"></div>
+<div id="status">正在加载写实英短银渐层猫 (NS11)...</div>
+
+<div class="hud-top">
+  <div class="card">
+    <div class="brand">TRACE / PHASE 03 · NS11 CAT</div>
+    <h1>写实英短银渐层猫 · 家庭场景验证</h1>
+    <p class="sub">纯白底毛 + 背脊/尾尖烟灰毛尖渐变 · 翡翠绿眼 · 29 骨骼 · 6 段烘焙动画</p>
+    <a class="nav-link" href="./replay.html">← 返回证据回放 (replay.html)</a>
+  </div>
+  <div class="card metrics" id="metrics">
+    <span class="k">FPS</span><span class="v" id="m-fps">--</span>
+    <span class="k">Frame</span><span class="v" id="m-ms">-- ms</span>
+    <span class="k">Tris</span><span class="v" id="m-tris">--</span>
+    <span class="k">Bones</span><span class="v" id="m-bones">--</span>
+    <span class="k">GLB</span><span class="v" id="m-size">-- MB</span>
+    <span class="k">Clip</span><span class="v" id="m-clip">--</span>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="card controls">
+    <div class="row" id="anim-buttons">
+      <span class="row-label">动作状态</span>
+      <button data-anim="Idle_Breathe" class="active">站立呼吸</button>
+      <button data-anim="Walk">自然行走</button>
+      <button data-anim="Sit">坐下</button>
+      <button data-anim="LookAround">转头观察</button>
+      <button data-anim="TailWag">轻摆尾巴</button>
+      <button data-anim="Blink">眨眼</button>
+      <button id="btn-play">暂停</button>
+    </div>
+    <div class="row" id="cam-buttons">
+      <span class="row-label">观察机位</span>
+      <button data-cam="home" class="active">家庭全景</button>
+      <button data-cam="closeup">面部特写</button>
+      <button data-cam="side">侧面步态</button>
+      <button data-cam="back">背部毛色</button>
+      <button data-cam="paws">脚掌接地</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const container = document.getElementById('viewport');
+const statusEl = document.getElementById('status');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe6dfd3);
+scene.fog = new THREE.Fog(0xe6dfd3, 4.5, 11.5);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.62;
+
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.02, 30);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.28;
+controls.maxDistance = 4.2;
+controls.maxPolarAngle = Math.PI * 0.494;
+
+// --- Procedural warm oak floor & matte plaster textures (offline, zero external assets) ---
+function createOakFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c4a684';
+  ctx.fillRect(0, 0, 512, 512);
+  const planks = 8;
+  const h = 512 / planks;
+  for (let i = 0; i < planks; i++) {
+    const shade = 186 + ((i * 19) % 24) - 12;
+    ctx.fillStyle = `rgb(${shade}, ${Math.round(shade * 0.84)}, ${Math.round(shade * 0.66)})`;
+    ctx.fillRect(0, i * h + 1, 512, h - 2);
+    // Subtle wood grain
+    ctx.strokeStyle = 'rgba(110, 78, 48, 0.14)';
+    ctx.lineWidth = 1;
+    for (let g = 0; g < 10; g++) {
+      const y = i * h + 4 + (g / 10) * (h - 8);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(170, y + Math.sin(i + g) * 2.5, 340, y - Math.cos(i + g) * 2.5, 512, y);
+      ctx.stroke();
+    }
+    // Plank seam
+    ctx.fillStyle = 'rgba(82, 58, 36, 0.28)';
+    ctx.fillRect(0, i * h, 512, 1.5);
+    const jointX = ((i * 197 + 90) % 440) + 36;
+    ctx.fillRect(jointX, i * h, 1.5, h);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 5);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createSoftShadowTex() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 118);
+  g.addColorStop(0, 'rgba(35, 28, 22, 0.34)');
+  g.addColorStop(0.55, 'rgba(35, 28, 22, 0.14)');
+  g.addColorStop(1, 'rgba(35, 28, 22, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+
+// --- Build TRACE Home Living/Dining Corner (real metre scale, floor Y = 0) ---
+function buildTraceHomeRoom() {
+  const room = new THREE.Group();
+
+  const floorTex = createOakFloorTexture();
+  const floorMat = new THREE.MeshStandardMaterial({
+    map: floorTex,
+    roughness: 0.68,
+    metalness: 0.0,
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0;
+  floor.receiveShadow = true;
+  room.add(floor);
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xeae4d9, roughness: 0.92, metalness: 0.0 });
+  const sideWallMat = new THREE.MeshStandardMaterial({ color: 0xe1d9cc, roughness: 0.92, metalness: 0.0 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.65, metalness: 0.0 });
+
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.8), wallMat);
+  backWall.position.set(0, 1.4, -1.65);
+  backWall.receiveShadow = true;
+  room.add(backWall);
+
+  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.8), sideWallMat);
+  leftWall.rotation.y = Math.PI / 2;
+  leftWall.position.set(-2.2, 1.4, 0.5);
+  leftWall.receiveShadow = true;
+  room.add(leftWall);
+
+  // Baseboards
+  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.09, 0.025), trimMat);
+  bbBack.position.set(0, 0.045, -1.638);
+  room.add(bbBack);
+  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.09, 7.2), trimMat);
+  bbLeft.position.set(-2.188, 0.045, 0.5);
+  room.add(bbLeft);
+
+  // Warm dining / side table (real scale: 0.72 m height) in background-left
+  const oakMat = new THREE.MeshStandardMaterial({ color: 0xb58d63, roughness: 0.58, metalness: 0.0 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x2c3230, roughness: 0.42, metalness: 0.65 });
+  const table = new THREE.Group();
+  table.position.set(-0.95, 0, -0.92);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.036, 0.66), oakMat);
+  top.position.y = 0.72;
+  top.castShadow = true;
+  top.receiveShadow = true;
+  table.add(top);
+  for (const [lx, lz] of [[-0.50, -0.26], [0.50, -0.26], [-0.50, 0.26], [0.50, 0.26]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.705, 12), darkMetal);
+    leg.position.set(lx, 0.3525, lz);
+    leg.castShadow = true;
+    leg.receiveShadow = true;
+    table.add(leg);
+  }
+  // Glazed ceramic cup on table (TRACE tabletop prop)
+  const cupMat = new THREE.MeshStandardMaterial({ color: 0xf0ece3, roughness: 0.22, metalness: 0.02 });
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.033, 0.088, 20), cupMat);
+  cup.position.set(0.24, 0.738 + 0.044, 0.12);
+  cup.castShadow = true;
+  table.add(cup);
+  // Hardcover book on table
+  const bookMat = new THREE.MeshStandardMaterial({ color: 0x3b5950, roughness: 0.78 });
+  const book = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.024, 0.16), bookMat);
+  book.position.set(-0.18, 0.738 + 0.012, 0.06);
+  book.rotation.y = 0.18;
+  book.castShadow = true;
+  table.add(book);
+  room.add(table);
+
+  // Low console cabinet against back wall (background-right)
+  const cabinet = new THREE.Group();
+  cabinet.position.set(0.95, 0, -1.36);
+  const cabBody = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.44, 0.38), oakMat);
+  cabBody.position.y = 0.34;
+  cabBody.castShadow = true;
+  cabBody.receiveShadow = true;
+  cabinet.add(cabBody);
+  for (const [lx, lz] of [[-0.50, -0.13], [0.50, -0.13], [-0.50, 0.13], [0.50, 0.13]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.12, 10), darkMetal);
+    leg.position.set(lx, 0.06, lz);
+    leg.castShadow = true;
+    cabinet.add(leg);
+  }
+  // Small potted plant on cabinet for natural indoor warmth
+  const potMat = new THREE.MeshStandardMaterial({ color: 0xd9cfc2, roughness: 0.55 });
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.12, 18), potMat);
+  pot.position.set(0.32, 0.56 + 0.06, 0.0);
+  pot.castShadow = true;
+  cabinet.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4b6e52, roughness: 0.65 });
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), leafMat);
+    leaf.scale.set(0.55, 1.35, 0.35);
+    leaf.position.set(0.32 + Math.cos(ang) * 0.045, 0.72 + (i % 2) * 0.03, Math.sin(ang) * 0.045);
+    leaf.rotation.set(Math.sin(ang) * 0.4, ang, Math.cos(ang) * 0.4);
+    leaf.castShadow = true;
+    cabinet.add(leaf);
+  }
+  room.add(cabinet);
+
+  // Subtle woven linen area rug placed slightly behind/under table so cat paws rest cleanly on oak floor
+  const rugMat = new THREE.MeshStandardMaterial({ color: 0xd8d0c3, roughness: 0.96, metalness: 0.0 });
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.004, 1.15), rugMat);
+  rug.position.set(-0.85, 0.002, -0.82);
+  rug.receiveShadow = true;
+  room.add(rug);
+
+  return room;
+}
+
+scene.add(buildTraceHomeRoom());
+
+// --- Lighting: natural warm afternoon window key + cool sky bounce + gentle rim ---
+const hemi = new THREE.HemisphereLight(0xf6f4ef, 0xb89f85, 0.85);
+scene.add(hemi);
+
+const sunKey = new THREE.DirectionalLight(0xfff4e4, 2.05);
+sunKey.position.set(2.1, 2.7, 1.85);
+sunKey.castShadow = true;
+sunKey.shadow.mapSize.set(2048, 2048);
+sunKey.shadow.camera.near = 0.5;
+sunKey.shadow.camera.far = 9.0;
+const d = 1.65;
+sunKey.shadow.camera.left = -d;
+sunKey.shadow.camera.right = d;
+sunKey.shadow.camera.top = d;
+sunKey.shadow.camera.bottom = -d;
+sunKey.shadow.bias = -0.00035;
+sunKey.shadow.normalBias = 0.012;
+sunKey.shadow.radius = 2.8;
+scene.add(sunKey);
+
+const rimLight = new THREE.DirectionalLight(0xdbe8f5, 0.55);
+rimLight.position.set(-1.6, 1.4, -1.9);
+scene.add(rimLight);
+
+// Soft contact shadow disc directly beneath the cat at Y = 0.001
+const contactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.56, 0.42),
+  new THREE.MeshBasicMaterial({ map: createSoftShadowTex(), transparent: true, depthWrite: false })
+);
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.set(0, 0.0012, 0.01);
+scene.add(contactShadow);
+
+// --- Camera presets (cat faces +Z after glTF export from Blender -Y) ---
+const CAM_PRESETS = {
+  home:    { pos: [0.68, 0.44, 0.86], target: [0.0, 0.17, 0.02] },
+  closeup: { pos: [0.16, 0.30, 0.50], target: [0.0, 0.25, 0.16] },
+  side:    { pos: [0.92, 0.23, 0.04], target: [0.0, 0.17, 0.02] },
+  back:    { pos: [-0.62, 0.42, -0.68], target: [0.0, 0.18, 0.0] },
+  paws:    { pos: [0.46, 0.09, 0.52], target: [0.0, 0.06, 0.04] },
+};
+
+function applyCameraPreset(name, instant = false) {
+  const p = CAM_PRESETS[name] || CAM_PRESETS.home;
+  camera.position.set(...p.pos);
+  controls.target.set(...p.target);
+  controls.update();
+  document.querySelectorAll('#cam-buttons button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cam === name);
+  });
+}
+applyCameraPreset('home', true);
+
+// --- Load NS11 Silver-Shaded Cat GLB ---
+const GLB_URL = '../assets/cat/ns11_silver_cat.glb';
+let mixer = null;
+let actions = {};
+let activeAction = null;
+let activeClipName = 'Idle_Breathe';
+let isPlaying = true;
+let catRoot = null;
+const metrics = {
+  ready: false,
+  tris: 0,
+  bones: 0,
+  glbBytes: 0,
+  clips: [],
+  fps: 0,
+  frameMs: 0,
+  activeClip: 'Idle_Breathe',
+};
+
+fetch(GLB_URL, { method: 'HEAD' })
+  .then(r => {
+    const len = Number(r.headers.get('content-length') || 0);
+    if (len > 0) {
+      metrics.glbBytes = len;
+      document.getElementById('m-size').textContent = (len / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+  })
+  .catch(() => {});
+
+const loader = new GLTFLoader();
+loader.load(
+  GLB_URL,
+  gltf => {
+    catRoot = gltf.scene;
+    let totalTris = 0;
+    const boneSet = new Set();
+
+    catRoot.traverse(obj => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        const geo = obj.geometry;
+        if (geo) {
+          totalTris += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+        }
+        if (obj.isSkinnedMesh && obj.skeleton) {
+          obj.skeleton.bones.forEach(b => boneSet.add(b));
+        }
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          if (!m) return;
+          if (m.name === 'NS11SilverCoat') {
+            m.roughness = Math.max(m.roughness ?? 0.86, 0.84);
+            m.metalness = 0.0;
+          } else if (m.name === 'NS11EmeraldEye') {
+            m.roughness = 0.05;
+            m.metalness = 0.0;
+            m.envMapIntensity = 1.45;
+          }
+        });
+      }
+      if (obj.isBone) boneSet.add(obj);
+    });
+
+    // Ground standing rest pose flush at Y = 0
+    catRoot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(catRoot);
+    if (Number.isFinite(box.min.y)) {
+      catRoot.position.y -= box.min.y;
+    }
+    scene.add(catRoot);
+
+    mixer = new THREE.AnimationMixer(catRoot);
+    for (const clip of gltf.animations) {
+      const act = mixer.clipAction(clip);
+      if (clip.name === 'Sit') {
+        act.setLoop(THREE.LoopOnce, 1);
+        act.clampWhenFinished = true;
+      } else if (clip.name === 'Blink') {
+        act.setLoop(THREE.LoopOnce, 1);
+        act.clampWhenFinished = false;
+      } else {
+        act.setLoop(THREE.LoopRepeat, Infinity);
+      }
+      actions[clip.name] = act;
+      metrics.clips.push(clip.name);
+    }
+
+    metrics.tris = Math.round(totalTris);
+    metrics.bones = boneSet.size;
+    document.getElementById('m-tris').textContent = metrics.tris.toLocaleString();
+    document.getElementById('m-bones').textContent = String(metrics.bones);
+
+    playAnim('Idle_Breathe', 0);
+    statusEl.classList.add('hidden');
+    metrics.ready = true;
+  },
+  undefined,
+  err => {
+    statusEl.textContent = '加载失败: ' + (err?.message || err);
+    console.error('Failed to load NS11 cat GLB:', err);
+  }
+);
+
+function playAnim(name, fadeSec = 0.28, seekTime = null) {
+  const next = actions[name];
+  if (!next) return false;
+  if (activeAction && activeAction !== next && fadeSec > 0) {
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    activeAction.crossFadeTo(next, fadeSec, false);
+  } else {
+    if (activeAction) activeAction.stop();
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+  }
+  activeAction = next;
+  activeClipName = name;
+  metrics.activeClip = name;
+  document.getElementById('m-clip').textContent = name;
+  document.querySelectorAll('#anim-buttons button[data-anim]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.anim === name);
+  });
+  if (seekTime !== null && mixer) {
+    next.time = seekTime;
+    mixer.update(0);
+  }
+  return true;
+}
+
+document.querySelectorAll('#anim-buttons button[data-anim]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    isPlaying = true;
+    document.getElementById('btn-play').textContent = '暂停';
+    playAnim(btn.dataset.anim, 0.28);
+  });
+});
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  isPlaying = !isPlaying;
+  document.getElementById('btn-play').textContent = isPlaying ? '暂停' : '继续';
+});
+
+document.querySelectorAll('#cam-buttons button[data-cam]').forEach(btn => {
+  btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// --- Render Loop & FPS Telemetry ---
+const clock = new THREE.Clock();
+let frameCount = 0;
+let accumTime = 0;
+const recentFrameMs = [];
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (mixer && isPlaying) {
+    mixer.update(dt);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+
+  const ms = dt * 1000;
+  recentFrameMs.push(ms);
+  if (recentFrameMs.length > 120) recentFrameMs.shift();
+  frameCount++;
+  accumTime += dt;
+  if (accumTime >= 0.35) {
+    metrics.fps = Math.round(frameCount / accumTime);
+    metrics.frameMs = Number(((accumTime / frameCount) * 1000).toFixed(1));
+    document.getElementById('m-fps').textContent = String(metrics.fps);
+    document.getElementById('m-ms').textContent = metrics.frameMs.toFixed(1) + ' ms';
+    frameCount = 0;
+    accumTime = 0;
+  }
+}
+animate();
+
+// Deterministic QA hook for automated browser verification
+window.__TRACE_CAT_QA__ = {
+  getMetrics: () => {
+    const sorted = [...recentFrameMs].sort((a, b) => a - b);
+    const p95 = sorted.length ? sorted[Math.floor(sorted.length * 0.95)] : 0;
+    return { ...metrics, p95Ms: Number(p95.toFixed(2)) };
+  },
+  setAnim: (name, seekSec = null, pause = false) => {
+    isPlaying = !pause;
+    document.getElementById('btn-play').textContent = isPlaying ? '暂停' : '继续';
+    const ok = playAnim(name, 0, seekSec);
+    renderer.render(scene, camera);
+    return ok;
+  },
+  setCamera: (preset) => {
+    applyCameraPreset(preset, true);
+    renderer.render(scene, camera);
+  },
+  setHudVisible: (visible) => {
+    document.querySelector('.hud-top').style.display = visible ? '' : 'none';
+    document.querySelector('.hud-bottom').style.display = visible ? '' : 'none';
+    renderer.render(scene, camera);
+  },
+};
+</script>
+</body>
+</html>
