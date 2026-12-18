@@ -1,0 +1,39 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "1280x720",
+  "replayRegression": {
+    "title": "TRACE · 证据回放",
+    "cells": 99,
+    "catLink": "3D 家庭猫咪验证 →"
+  },
+  "metrics": {
+    "ready": true,
+    "tris": 24148,
+    "bones": 40,
+    "glbBytes": 3670524,
+    "clips": [
+      "Blink",
+      "Idle_Breathe",
+      "LookAround",
+      "Sit",
+      "TailWag",
+      "Walk"
+    ],
+    "fps": 84,
+    "frameMs": 11.9,
+    "activeClip": "Idle_Breathe",
+    "p95Ms": 26.6
+  },
+  "clipChecks": {
+    "Idle_Breathe": true,
+    "Blink": true,
+    "LookAround": true,
+    "TailWag": true,
+    "Walk": true,
+    "Sit": true
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE · 写实银渐层猫 (NS11) 卧室场景验证</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e1815;
+  --panel: rgba(16, 28, 24, 0.86);
+  --ink: #e9f2f0;
+  --muted: #9eb7b2;
+  --accent: #9af2ce;
+  --line: rgba(154, 242, 206, 0.22);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+#viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hud-top {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+.card {
+  pointer-events: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.brand {
+  color: var(--accent);
+  letter-spacing: 0.22em;
+  font: 700 11px Consolas, monospace;
+}
+h1 {
+  margin: 4px 0 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.nav-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 12px;
+  border-bottom: 1px dashed rgba(154, 242, 206, 0.45);
+}
+.nav-link:hover { border-bottom-style: solid; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px 16px;
+  font: 12px/1.5 Consolas, monospace;
+}
+.metrics span.k { color: var(--muted); }
+.metrics span.v { color: var(--accent); text-align: right; font-weight: 700; }
+.hud-bottom {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.row-label {
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 56px;
+}
+button {
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(32, 52, 46, 0.85);
+  color: var(--ink);
+  font: 12px/1 "Microsoft YaHei", system-ui, sans-serif;
+  padding: 7px 11px;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+button:hover {
+  background: rgba(48, 82, 71, 0.92);
+  border-color: var(--accent);
+}
+button.active {
+  background: var(--accent);
+  color: #0e241d;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+#status {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font: 13px Consolas, monospace;
+  z-index: 20;
+}
+#status.hidden { display: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../research/node_modules/three/build/three.module.js",
+    "three/addons/": "../research/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="viewport"></div>
+<div id="status">正在加载写实英短银渐层猫 (NS11)...</div>
+
+<div class="hud-top">
+  <div class="card">
+    <div class="brand">TRACE / PHASE 03 · NS11 CAT</div>
+    <h1>写实英短银渐层猫 · 卧室场景验证</h1>
+    <p class="sub">40 根猫科趾行骨架 · 16 层实时 3D 短绒 · 写实暖光卧室 · 6 段烘焙动画</p>
+    <a class="nav-link" href="./replay.html">← 返回证据回放 (replay.html)</a>
+  </div>
+  <div class="card metrics" id="metrics">
+    <span class="k">FPS</span><span class="v" id="m-fps">--</span>
+    <span class="k">Frame</span><span class="v" id="m-ms">-- ms</span>
+    <span class="k">Tris</span><span class="v" id="m-tris">--</span>
+    <span class="k">Bones</span><span class="v" id="m-bones">--</span>
+    <span class="k">GLB</span><span class="v" id="m-size">-- MB</span>
+    <span class="k">Clip</span><span class="v" id="m-clip">--</span>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="card controls">
+    <div class="row" id="anim-buttons">
+      <span class="row-label">动作状态</span>
+      <button data-anim="Idle_Breathe" class="active">站立呼吸</button>
+      <button data-anim="Walk">自然行走</button>
+      <button data-anim="Sit">坐下</button>
+      <button data-anim="LookAround">转头观察</button>
+      <button data-anim="TailWag">轻摆尾巴</button>
+      <button data-anim="Blink">眨眼</button>
+      <button id="btn-play">暂停</button>
+    </div>
+    <div class="row" id="cam-buttons">
+      <span class="row-label">观察机位</span>
+      <button data-cam="home" class="active">卧室全景</button>
+      <button data-cam="closeup">面部特写</button>
+      <button data-cam="side">侧面步态</button>
+      <button data-cam="back">背部毛色</button>
+      <button data-cam="paws">脚掌接地</button>
+      <button id="btn-skel">骨架透视</button>
+      <button id="btn-fur" class="active">3D 毛绒</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const container = document.getElementById('viewport');
+const statusEl = document.getElementById('status');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe6dfd3);
+scene.fog = new THREE.Fog(0xe6dfd3, 4.5, 11.5);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.62;
+
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.02, 30);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.28;
+controls.maxDistance = 4.2;
+controls.maxPolarAngle = Math.PI * 0.494;
+
+// --- Procedural warm oak floor & matte plaster textures (offline, zero external assets) ---
+function createOakFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c4a684';
+  ctx.fillRect(0, 0, 512, 512);
+  const planks = 8;
+  const h = 512 / planks;
+  for (let i = 0; i < planks; i++) {
+    const shade = 186 + ((i * 19) % 24) - 12;
+    ctx.fillStyle = `rgb(${shade}, ${Math.round(shade * 0.84)}, ${Math.round(shade * 0.66)})`;
+    ctx.fillRect(0, i * h + 1, 512, h - 2);
+    // Subtle wood grain
+    ctx.strokeStyle = 'rgba(110, 78, 48, 0.14)';
+    ctx.lineWidth = 1;
+    for (let g = 0; g < 10; g++) {
+      const y = i * h + 4 + (g / 10) * (h - 8);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(170, y + Math.sin(i + g) * 2.5, 340, y - Math.cos(i + g) * 2.5, 512, y);
+      ctx.stroke();
+    }
+    // Plank seam
+    ctx.fillStyle = 'rgba(82, 58, 36, 0.28)';
+    ctx.fillRect(0, i * h, 512, 1.5);
+    const jointX = ((i * 197 + 90) % 440) + 36;
+    ctx.fillRect(jointX, i * h, 1.5, h);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 5);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createSoftShadowTex() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 118);
+  g.addColorStop(0, 'rgba(35, 28, 22, 0.34)');
+  g.addColorStop(0.55, 'rgba(35, 28, 22, 0.14)');
+  g.addColorStop(1, 'rgba(35, 28, 22, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+
+// Attach 18 real-time skinned 3D tapered-cone fur shells sharing the exact skeleton of NS11CatBody
+// Analytical hash-cell cones avoid mipmap blur; exact 3D eye-sphere clearance keeps eyes 100% unobstructed!
+function attachSkinnedShellFur(bodyMesh, eyeCentersLocal, layers = 18, furLength = 0.0085) {
+  bodyMesh.geometry.computeBoundingBox();
+  const bb = bodyMesh.geometry.boundingBox;
+  const boxMin = bb.min.clone();
+  const boxSize = bb.max.clone().sub(bb.min).max(new THREE.Vector3(1e-4, 1e-4, 1e-4));
+  const baseMat = bodyMesh.material;
+  const eyeL = eyeCentersLocal[0] || new THREE.Vector3(0.025, 0.25, 0.23);
+  const eyeR = eyeCentersLocal[1] || new THREE.Vector3(-0.025, 0.25, 0.23);
+  const shells = [];
+
+  for (let i = 1; i <= layers; i++) {
+    const h = i / layers;
+    const mat = new THREE.MeshStandardMaterial({
+      map: baseMat.map || null,
+      roughness: 0.95,
+      metalness: 0.0,
+      side: THREE.FrontSide,
+    });
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.uShellHeight = { value: h };
+      shader.uniforms.uFurLength = { value: furLength };
+      shader.uniforms.uBoxMin = { value: boxMin };
+      shader.uniforms.uBoxSize = { value: boxSize };
+      shader.uniforms.uEyeL = { value: eyeL };
+      shader.uniforms.uEyeR = { value: eyeR };
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uShellHeight;
+          uniform float uFurLength;
+          uniform vec3 uBoxMin;
+          uniform vec3 uBoxSize;
+          uniform vec3 uEyeL;
+          uniform vec3 uEyeR;
+          varying float vFurMask;
+          varying float vEyeClear;`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vec3 pNorm = (position - uBoxMin) / uBoxSize;
+          // Exact 3D spherical clearance around both eyeballs so fur NEVER pokes into the eyes!
+          float dEye = min(distance(position, uEyeL), distance(position, uEyeR));
+          vEyeClear = smoothstep(0.018, 0.036, dEye);
+          // Slightly shorter velvet plush on face & paws, fullest plush on body/back/tail
+          float faceVelvet = smoothstep(0.68, 0.85, pNorm.z);
+          float pawShort = 1.0 - smoothstep(0.02, 0.12, pNorm.y);
+          float tailBoost = 1.0 + 0.25 * (1.0 - smoothstep(0.08, 0.28, pNorm.z));
+          vFurMask = clamp((1.0 - 0.42 * faceVelvet - 0.45 * pawShort) * tailBoost * vEyeClear, 0.0, 1.25);`
+        )
+        .replace(
+          '#include <project_vertex>',
+          `vec3 furDir = normalize(objectNormal);
+          float shellOffset = uFurLength * vFurMask * uShellHeight;
+          // Soft gravity + gentle coat flow along outer tips
+          transformed += furDir * shellOffset + vec3(0.0, -0.0018 * uShellHeight * uShellHeight * vFurMask, -0.0014 * uShellHeight * vFurMask);
+          #include <project_vertex>`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uShellHeight;
+          varying float vFurMask;
+          varying float vEyeClear;
+          float furHash(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          vec2 furHash2(vec2 p) {
+            return vec2(furHash(p), furHash(p + vec2(37.1, 17.3)));
+          }`
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          // Keep eyeballs & pink nose leather 100% crisp and unobstructed
+          if (vEyeClear < 0.12) discard;
+          float isNose = smoothstep(0.05, 0.12, diffuseColor.r - max(diffuseColor.g, diffuseColor.b));
+          if (isNose > 0.40) discard;
+
+          // Fine dense British Shorthair velvet plush cones (320 cells across UV -> soft & velvety, never spiky!)
+          vec2 gridUv = vMapUv * 320.0;
+          vec2 cellId = floor(gridUv);
+          vec2 localUv = fract(gridUv) - 0.5;
+          vec2 jitter = (furHash2(cellId) - 0.5) * 0.40;
+          float distToStrand = length(localUv - jitter);
+
+          float clump = 0.76 + 0.24 * furHash(floor(vMapUv * 60.0));
+          float strandMaxH = (0.38 + 0.62 * furHash(cellId + 11.7)) * clump;
+          float maxRadius = 0.64 * max(0.0, 1.0 - (uShellHeight / max(strandMaxH, 0.01)));
+          if (distToStrand > maxRadius) discard;
+
+          // Authentic NS11 double-coat: snowy white inner shaft + rich smoky charcoal tips on dorsal shading!
+          vec3 baseCol = diffuseColor.rgb;
+          float tipTone = smoothstep(0.25, 0.90, uShellHeight);
+          vec3 innerWhite = mix(baseCol, vec3(0.93, 0.93, 0.92), 0.32);
+          vec3 outerTip = baseCol * mix(1.0, 0.85, clamp(1.0 - dot(baseCol, vec3(0.333)), 0.0, 1.0) * 1.5);
+          diffuseColor.rgb = mix(innerWhite, outerTip, tipTone);
+
+          // Plush root ambient occlusion between strands gives real tactile 3D velvet-fur depth
+          float rootAO = mix(0.68, 1.03, pow(uShellHeight, 0.62));
+          diffuseColor.rgb *= rootAO;`
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `// Soft backlit velvet scatter on fuzzy silhouette tips
+          float rim = pow(1.0 - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 2.5);
+          gl_FragColor.rgb += vec3(0.11, 0.11, 0.10) * rim * uShellHeight;
+          #include <dithering_fragment>`
+        );
+    };
+    mat.customProgramCacheKey = () => `ns11-velvet-fur-v4-${i}`;
+
+    const shell = new THREE.SkinnedMesh(bodyMesh.geometry, mat);
+    shell.name = `NS11FurShell_${i}`;
+    shell.castShadow = false;
+    shell.receiveShadow = false;
+    shell.frustumCulled = bodyMesh.frustumCulled;
+    shell.position.copy(bodyMesh.position);
+    shell.quaternion.copy(bodyMesh.quaternion);
+    shell.scale.copy(bodyMesh.scale);
+    shell.bind(bodyMesh.skeleton, bodyMesh.bindMatrix);
+    bodyMesh.parent.add(shell);
+    shells.push(shell);
+  }
+  return shells;
+}
+
+// --- Procedural woven linen fabric texture for bedding & rug ---
+function createLinenTexture(baseHex, weaveRgba, repeat = 6) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = weaveRgba;
+  for (let y = 0; y < 256; y += 4) ctx.fillRect(0, y, 256, 1);
+  for (let x = 0; x < 256; x += 4) ctx.fillRect(x, 0, 1, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeat, repeat);
+  return tex;
+}
+
+// --- Build TRACE Cozy Sunlit Bedroom (real metre scale, floor Y = 0) ---
+function buildTraceBedroom() {
+  const room = new THREE.Group();
+
+  const floorTex = createOakFloorTexture();
+  const floorMat = new THREE.MeshStandardMaterial({
+    map: floorTex,
+    roughness: 0.66,
+    metalness: 0.0,
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 8.0), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0;
+  floor.receiveShadow = true;
+  room.add(floor);
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xebe4d8, roughness: 0.92, metalness: 0.0 });
+  const sideWallMat = new THREE.MeshStandardMaterial({ color: 0xe3dbce, roughness: 0.92, metalness: 0.0 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xf5f1e9, roughness: 0.62, metalness: 0.0 });
+  const oakMat = new THREE.MeshStandardMaterial({ color: 0xb78e64, roughness: 0.56, metalness: 0.0 });
+  const walnutMat = new THREE.MeshStandardMaterial({ color: 0x8d6846, roughness: 0.58, metalness: 0.0 });
+  const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.40, metalness: 0.65 });
+
+  // Back & Left bedroom walls
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.9), wallMat);
+  backWall.position.set(0, 1.45, -2.05);
+  backWall.receiveShadow = true;
+  room.add(backWall);
+
+  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.9), sideWallMat);
+  leftWall.rotation.y = Math.PI / 2;
+  leftWall.position.set(-2.25, 1.45, 0.5);
+  leftWall.receiveShadow = true;
+  room.add(leftWall);
+
+  // Baseboards
+  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.095, 0.025), trimMat);
+  bbBack.position.set(0, 0.0475, -2.038);
+  room.add(bbBack);
+  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.095, 8.0), trimMat);
+  bbLeft.position.set(-2.238, 0.0475, 0.5);
+  room.add(bbLeft);
+
+  // --- Framed Bedroom Window with Sheer Linen Curtains on Left Wall ---
+  const winGroup = new THREE.Group();
+  winGroup.position.set(-2.23, 1.46, -0.35);
+  winGroup.rotation.y = Math.PI / 2;
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0xf4f8fc });
+  const skyPane = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.38), skyMat);
+  skyPane.position.z = 0.005;
+  winGroup.add(skyPane);
+  // Window frame & mullions
+  for (const [w, h, x, y] of [
+    [1.46, 0.06, 0, 0.72], [1.46, 0.07, 0, -0.72],
+    [0.06, 1.44, -0.70, 0], [0.06, 1.44, 0.70, 0],
+    [0.03, 1.38, 0, 0], [1.38, 0.03, 0, 0.14],
+  ]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), trimMat);
+    bar.position.set(x, y, 0.02);
+    winGroup.add(bar);
+  }
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.04, 0.14), oakMat);
+  sill.position.set(0, -0.74, 0.06);
+  sill.castShadow = true;
+  winGroup.add(sill);
+  // Curtain rod + translucent sheer linen drapes
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.82, 12), bronzeMat);
+  rod.rotation.z = Math.PI / 2;
+  rod.position.set(0, 0.84, 0.09);
+  winGroup.add(rod);
+  const curtainMat = new THREE.MeshStandardMaterial({
+    color: 0xf7f4ee,
+    roughness: 0.92,
+    transparent: true,
+    opacity: 0.76,
+    side: THREE.DoubleSide,
+  });
+  for (const cx of [-0.66, 0.66]) {
+    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.22, 0.045), curtainMat);
+    drape.position.set(cx, -0.28, 0.09);
+    drape.castShadow = true;
+    winGroup.add(drape);
+  }
+  room.add(winGroup);
+
+  // --- Cozy Oak Platform Bed (back-left, real scale 1.48 m x 1.98 m) ---
+  const bed = new THREE.Group();
+  bed.position.set(-1.12, 0, -1.08);
+  // Headboard with subtle slatted oak panels
+  const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.96, 0.055), oakMat);
+  headboard.position.set(0, 0.56, -0.94);
+  headboard.castShadow = true;
+  headboard.receiveShadow = true;
+  bed.add(headboard);
+  // Bed frame base
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.16, 1.96), oakMat);
+  frame.position.set(0, 0.24, 0.0);
+  frame.castShadow = true;
+  frame.receiveShadow = true;
+  bed.add(frame);
+  for (const [lx, lz] of [[-0.68, -0.88], [0.68, -0.88], [-0.68, 0.88], [0.68, 0.88]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.018, 0.16, 12), walnutMat);
+    leg.position.set(lx, 0.08, lz);
+    leg.castShadow = true;
+    bed.add(leg);
+  }
+  // Mattress (warm cream cotton)
+  const mattressMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#f2ede4', 'rgba(180,170,155,0.14)', 8),
+    roughness: 0.94,
+  });
+  const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.20, 1.88), mattressMat);
+  mattress.position.set(0, 0.42, 0.01);
+  mattress.castShadow = true;
+  mattress.receiveShadow = true;
+  bed.add(mattress);
+  // Soft sage-oatmeal linen duvet covering lower 72% of mattress
+  const duvetMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#c9cfc4', 'rgba(110,120,108,0.18)', 7),
+    roughness: 0.96,
+  });
+  const duvet = new THREE.Mesh(new THREE.BoxGeometry(1.49, 0.13, 1.34), duvetMat);
+  duvet.position.set(0, 0.48, 0.30);
+  duvet.castShadow = true;
+  duvet.receiveShadow = true;
+  bed.add(duvet);
+  // Folded warm terracotta-oat knit throw blanket at foot of bed
+  const throwMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#c59f82', 'rgba(115,82,58,0.22)', 6),
+    roughness: 0.95,
+  });
+  const throwBlanket = new THREE.Mesh(new THREE.BoxGeometry(1.51, 0.06, 0.42), throwMat);
+  throwBlanket.position.set(0, 0.54, 0.72);
+  throwBlanket.castShadow = true;
+  throwBlanket.receiveShadow = true;
+  bed.add(throwBlanket);
+  // Two plump pillows leaning gently against headboard
+  const pillowMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.94 });
+  for (const px of [-0.34, 0.34]) {
+    const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), pillowMat);
+    pillow.scale.set(1.12, 0.44, 0.66);
+    pillow.position.set(px, 0.60, -0.70);
+    pillow.rotation.x = 0.24;
+    pillow.castShadow = true;
+    pillow.receiveShadow = true;
+    bed.add(pillow);
+  }
+  room.add(bed);
+
+  // --- Bedside Nightstand + Warm Glowing Lamp + Ceramic Mug & Book ---
+  const night = new THREE.Group();
+  night.position.set(0.05, 0, -1.78);
+  const nBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.40, 0.38), oakMat);
+  nBody.position.y = 0.32;
+  nBody.castShadow = true;
+  nBody.receiveShadow = true;
+  night.add(nBody);
+  for (const [lx, lz] of [[-0.18, -0.14], [0.18, -0.14], [-0.18, 0.14], [0.18, 0.14]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.12, 10), walnutMat);
+    leg.position.set(lx, 0.06, lz);
+    leg.castShadow = true;
+    night.add(leg);
+  }
+  // Drawer pulls
+  for (const dy of [0.23, 0.41]) {
+    const pull = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.012, 0.016), bronzeMat);
+    pull.position.set(0, dy, 0.195);
+    night.add(pull);
+  }
+  // Bedside warm table lamp
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.13, 18), new THREE.MeshStandardMaterial({ color: 0xd9cfc2, roughness: 0.45 }));
+  lampBase.position.set(-0.08, 0.52 + 0.065, -0.04);
+  lampBase.castShadow = true;
+  night.add(lampBase);
+  const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 10), bronzeMat);
+  lampStem.position.set(-0.08, 0.68, -0.04);
+  night.add(lampStem);
+  const shadeMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3de,
+    emissive: 0xffd194,
+    emissiveIntensity: 0.65,
+    roughness: 0.85,
+  });
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.125, 0.17, 22, 1, true), shadeMat);
+  shade.material.side = THREE.DoubleSide;
+  shade.position.set(-0.08, 0.77, -0.04);
+  night.add(shade);
+  // Warm bedside lamp glow
+  const lampGlow = new THREE.PointLight(0xffd7a3, 1.35, 3.6, 1.8);
+  lampGlow.position.set(-0.08, 0.76, -0.04);
+  night.add(lampGlow);
+  // Ceramic cup & hardcover book on nightstand
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.031, 0.082, 18), new THREE.MeshStandardMaterial({ color: 0xf0ece3, roughness: 0.22 }));
+  cup.position.set(0.13, 0.52 + 0.041, 0.08);
+  cup.castShadow = true;
+  night.add(cup);
+  const book = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.022, 0.14), new THREE.MeshStandardMaterial({ color: 0x3b5950, roughness: 0.78 }));
+  book.position.set(0.06, 0.52 + 0.011, 0.06);
+  book.rotation.y = 0.22;
+  book.castShadow = true;
+  night.add(book);
+  room.add(night);
+
+  // --- Bedroom Dresser + Potted Plant (background-right) ---
+  const dresser = new THREE.Group();
+  dresser.position.set(1.22, 0, -1.78);
+  const dBody = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.68, 0.42), oakMat);
+  dBody.position.y = 0.44;
+  dBody.castShadow = true;
+  dBody.receiveShadow = true;
+  dresser.add(dBody);
+  for (const [lx, lz] of [[-0.48, -0.15], [0.48, -0.15], [-0.48, 0.15], [0.48, 0.15]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.10, 10), walnutMat);
+    leg.position.set(lx, 0.05, lz);
+    dresser.add(leg);
+  }
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.058, 0.13, 18), new THREE.MeshStandardMaterial({ color: 0xd9cfc2, roughness: 0.55 }));
+  pot.position.set(-0.28, 0.78 + 0.065, 0.0);
+  pot.castShadow = true;
+  dresser.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4b6e52, roughness: 0.65 });
+  for (let i = 0; i < 7; i++) {
+    const ang = (i / 7) * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), leafMat);
+    leaf.scale.set(0.55, 1.4, 0.35);
+    leaf.position.set(-0.28 + Math.cos(ang) * 0.048, 0.96 + (i % 2) * 0.03, Math.sin(ang) * 0.048);
+    leaf.rotation.set(Math.sin(ang) * 0.42, ang, Math.cos(ang) * 0.42);
+    leaf.castShadow = true;
+    dresser.add(leaf);
+  }
+  room.add(dresser);
+
+  // --- Framed Minimalist Wall Art above Bed ---
+  const artFrame = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.48, 0.024), walnutMat);
+  artFrame.position.set(-1.12, 1.56, -2.035);
+  artFrame.castShadow = true;
+  room.add(artFrame);
+  const artCanvas = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.40), new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.9 }));
+  artCanvas.position.set(-1.12, 1.56, -2.021);
+  room.add(artCanvas);
+  const artShape = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), new THREE.MeshStandardMaterial({ color: 0x9aa99b, roughness: 0.9 }));
+  artShape.position.set(-1.18, 1.58, -2.019);
+  room.add(artShape);
+
+  // --- Cozy Round Cat Bed Cushion near Nightstand ---
+  const catBed = new THREE.Group();
+  catBed.position.set(0.58, 0, -0.92);
+  const cushionMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#dfd8cc', 'rgba(130,120,108,0.16)', 5),
+    roughness: 0.96,
+  });
+  const rimCushion = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.068, 14, 28), cushionMat);
+  rimCushion.rotation.x = Math.PI / 2;
+  rimCushion.position.y = 0.068;
+  rimCushion.castShadow = true;
+  rimCushion.receiveShadow = true;
+  catBed.add(rimCushion);
+  const innerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.055, 24), new THREE.MeshStandardMaterial({ color: 0xede8df, roughness: 0.96 }));
+  innerPad.position.y = 0.028;
+  innerPad.receiveShadow = true;
+  catBed.add(innerPad);
+  room.add(catBed);
+
+  // --- Soft Woven Bedside Wool Rug (under bed edge so cat stands cleanly on oak floor at Y = 0) ---
+  const rugMat = new THREE.MeshStandardMaterial({
+    map: createLinenTexture('#dbd3c5', 'rgba(140,128,112,0.20)', 10),
+    roughness: 0.97,
+    metalness: 0.0,
+  });
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.004, 1.35), rugMat);
+  rug.position.set(-0.62, 0.002, -0.96);
+  rug.receiveShadow = true;
+  room.add(rug);
+
+  return room;
+}
+
+scene.add(buildTraceBedroom());
+
+// --- Lighting: natural warm afternoon window key + cool sky bounce + gentle rim ---
+const hemi = new THREE.HemisphereLight(0xf6f4ef, 0xb89f85, 0.85);
+scene.add(hemi);
+
+const sunKey = new THREE.DirectionalLight(0xfff4e4, 2.05);
+sunKey.position.set(2.1, 2.7, 1.85);
+sunKey.castShadow = true;
+sunKey.shadow.mapSize.set(2048, 2048);
+sunKey.shadow.camera.near = 0.5;
+sunKey.shadow.camera.far = 9.0;
+const d = 1.65;
+sunKey.shadow.camera.left = -d;
+sunKey.shadow.camera.right = d;
+sunKey.shadow.camera.top = d;
+sunKey.shadow.camera.bottom = -d;
+sunKey.shadow.bias = -0.00035;
+sunKey.shadow.normalBias = 0.012;
+sunKey.shadow.radius = 2.8;
+scene.add(sunKey);
+
+const rimLight = new THREE.DirectionalLight(0xdbe8f5, 0.55);
+rimLight.position.set(-1.6, 1.4, -1.9);
+scene.add(rimLight);
+
+// Soft contact shadow disc directly beneath the cat at Y = 0.001
+const contactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.56, 0.42),
+  new THREE.MeshBasicMaterial({ map: createSoftShadowTex(), transparent: true, depthWrite: false })
+);
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.set(0, 0.0012, 0.01);
+scene.add(contactShadow);
+
+// --- Camera presets (cat faces +Z after glTF export from Blender -Y) ---
+const CAM_PRESETS = {
+  home:    { pos: [0.92, 0.54, 1.14], target: [-0.14, 0.24, -0.22] },
+  closeup: { pos: [0.16, 0.30, 0.50], target: [0.0, 0.25, 0.16] },
+  side:    { pos: [0.92, 0.23, 0.04], target: [0.0, 0.17, 0.02] },
+  back:    { pos: [-0.62, 0.42, -0.68], target: [0.0, 0.18, 0.0] },
+  paws:    { pos: [0.46, 0.09, 0.52], target: [0.0, 0.06, 0.04] },
+};
+
+function applyCameraPreset(name, instant = false) {
+  const p = CAM_PRESETS[name] || CAM_PRESETS.home;
+  camera.position.set(...p.pos);
+  controls.target.set(...p.target);
+  controls.update();
+  document.querySelectorAll('#cam-buttons button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cam === name);
+  });
+}
+applyCameraPreset('home', true);
+
+// --- Load NS11 Silver-Shaded Cat GLB ---
+const GLB_URL = '../assets/cat/ns11_silver_cat.glb';
+let mixer = null;
+let actions = {};
+let activeAction = null;
+let activeClipName = 'Idle_Breathe';
+let isPlaying = true;
+let catRoot = null;
+let furShells = [];
+let skeletonHelper = null;
+let showSkeleton = false;
+let showFur = true;
+const metrics = {
+  ready: false,
+  tris: 0,
+  bones: 0,
+  glbBytes: 0,
+  clips: [],
+  fps: 0,
+  frameMs: 0,
+  activeClip: 'Idle_Breathe',
+};
+
+fetch(GLB_URL, { method: 'HEAD' })
+  .then(r => {
+    const len = Number(r.headers.get('content-length') || 0);
+    if (len > 0) {
+      metrics.glbBytes = len;
+      document.getElementById('m-size').textContent = (len / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+  })
+  .catch(() => {});
+
+const loader = new GLTFLoader();
+loader.load(
+  GLB_URL,
+  gltf => {
+    catRoot = gltf.scene;
+    let totalTris = 0;
+    const boneSet = new Set();
+    let furBodyMesh = null;
+
+    catRoot.traverse(obj => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        const geo = obj.geometry;
+        if (geo) {
+          totalTris += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+        }
+        if (obj.isSkinnedMesh && obj.skeleton) {
+          obj.skeleton.bones.forEach(b => boneSet.add(b));
+        }
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          if (!m) return;
+          if (m.name === 'NS11SilverCoat') {
+            m.roughness = Math.max(m.roughness ?? 0.90, 0.90);
+            m.metalness = 0.0;
+            if (obj.isSkinnedMesh) furBodyMesh = obj;
+          } else if (m.name === 'NS11EmeraldIris' || m.name === 'NS11EmeraldEye') {
+            m.roughness = 0.04;
+            m.metalness = 0.0;
+            m.envMapIntensity = 1.25;
+          }
+        });
+      }
+      if (obj.isBone) boneSet.add(obj);
+    });
+
+    // Attach 18 real-time skinned 3D velvet plush fur shells with exact eye-sphere clearance
+    if (furBodyMesh) {
+      catRoot.updateMatrixWorld(true);
+      const invBody = furBodyMesh.matrixWorld.clone().invert();
+      const eyeCentersLocal = [];
+      for (const eyeName of ['EyeMeshL', 'EyeMeshR']) {
+        const em = catRoot.getObjectByName(eyeName);
+        if (em) {
+          const wp = new THREE.Vector3();
+          em.getWorldPosition(wp);
+          eyeCentersLocal.push(wp.applyMatrix4(invBody));
+        }
+      }
+      furShells = attachSkinnedShellFur(furBodyMesh, eyeCentersLocal, 16, 0.0085);
+    }
+
+    // Build real-time SkeletonHelper overlay (40 digitigrade feline bones, X-ray readable)
+    skeletonHelper = new THREE.SkeletonHelper(catRoot);
+    skeletonHelper.visible = false;
+    skeletonHelper.material.depthTest = false;
+    skeletonHelper.material.transparent = true;
+    skeletonHelper.material.opacity = 0.92;
+    skeletonHelper.renderOrder = 999;
+    scene.add(skeletonHelper);
+
+    // Ground standing rest pose flush at Y = 0
+    catRoot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(catRoot);
+    if (Number.isFinite(box.min.y)) {
+      catRoot.position.y -= box.min.y;
+    }
+    scene.add(catRoot);
+
+    mixer = new THREE.AnimationMixer(catRoot);
+    for (const clip of gltf.animations) {
+      const act = mixer.clipAction(clip);
+      if (clip.name === 'Sit') {
+        act.setLoop(THREE.LoopOnce, 1);
+        act.clampWhenFinished = true;
+      } else if (clip.name === 'Blink') {
+        act.setLoop(THREE.LoopOnce, 1);
+        act.clampWhenFinished = false;
+      } else {
+        act.setLoop(THREE.LoopRepeat, Infinity);
+      }
+      actions[clip.name] = act;
+      metrics.clips.push(clip.name);
+    }
+
+    metrics.tris = Math.round(totalTris);
+    metrics.bones = boneSet.size;
+    document.getElementById('m-tris').textContent = metrics.tris.toLocaleString();
+    document.getElementById('m-bones').textContent = String(metrics.bones);
+
+    playAnim('Idle_Breathe', 0);
+    statusEl.classList.add('hidden');
+    metrics.ready = true;
+  },
+  undefined,
+  err => {
+    statusEl.textContent = '加载失败: ' + (err?.message || err);
+    console.error('Failed to load NS11 cat GLB:', err);
+  }
+);
+
+function playAnim(name, fadeSec = 0.28, seekTime = null) {
+  const next = actions[name];
+  if (!next) return false;
+  if (activeAction && activeAction !== next && fadeSec > 0) {
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    activeAction.crossFadeTo(next, fadeSec, false);
+  } else {
+    if (activeAction) activeAction.stop();
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+  }
+  activeAction = next;
+  activeClipName = name;
+  metrics.activeClip = name;
+  document.getElementById('m-clip').textContent = name;
+  document.querySelectorAll('#anim-buttons button[data-anim]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.anim === name);
+  });
+  if (seekTime !== null && mixer) {
+    next.time = seekTime;
+    mixer.update(0);
+  }
+  return true;
+}
+
+document.querySelectorAll('#anim-buttons button[data-anim]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    isPlaying = true;
+    document.getElementById('btn-play').textContent = '暂停';
+    playAnim(btn.dataset.anim, 0.28);
+  });
+});
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  isPlaying = !isPlaying;
+  document.getElementById('btn-play').textContent = isPlaying ? '暂停' : '继续';
+});
+
+document.querySelectorAll('#cam-buttons button[data-cam]').forEach(btn => {
+  btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+});
+
+function setSkeletonVisible(v) {
+  showSkeleton = Boolean(v);
+  if (skeletonHelper) skeletonHelper.visible = showSkeleton;
+  // Slightly hide fur shells while inspecting skeleton so inner bone alignment is crystal clear
+  furShells.forEach(s => { s.visible = showFur && !showSkeleton; });
+  document.getElementById('btn-skel').classList.toggle('active', showSkeleton);
+}
+
+function setFurVisible(v) {
+  showFur = Boolean(v);
+  furShells.forEach(s => { s.visible = showFur && !showSkeleton; });
+  document.getElementById('btn-fur').classList.toggle('active', showFur);
+}
+
+document.getElementById('btn-skel').addEventListener('click', () => setSkeletonVisible(!showSkeleton));
+document.getElementById('btn-fur').addEventListener('click', () => setFurVisible(!showFur));
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// --- Render Loop & FPS Telemetry ---
+const clock = new THREE.Clock();
+let frameCount = 0;
+let accumTime = 0;
+const recentFrameMs = [];
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (mixer && isPlaying) {
+    mixer.update(dt);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+
+  const ms = dt * 1000;
+  recentFrameMs.push(ms);
+  if (recentFrameMs.length > 120) recentFrameMs.shift();
+  frameCount++;
+  accumTime += dt;
+  if (accumTime >= 0.35) {
+    metrics.fps = Math.round(frameCount / accumTime);
+    metrics.frameMs = Number(((accumTime / frameCount) * 1000).toFixed(1));
+    document.getElementById('m-fps').textContent = String(metrics.fps);
+    document.getElementById('m-ms').textContent = metrics.frameMs.toFixed(1) + ' ms';
+    frameCount = 0;
+    accumTime = 0;
+  }
+}
+animate();
+
+// Deterministic QA hook for automated browser verification
+window.__TRACE_CAT_QA__ = {
+  getMetrics: () => {
+    const sorted = [...recentFrameMs].sort((a, b) => a - b);
+    const p95 = sorted.length ? sorted[Math.floor(sorted.length * 0.95)] : 0;
+    return { ...metrics, p95Ms: Number(p95.toFixed(2)) };
+  },
+  setAnim: (name, seekSec = null, pause = false) => {
+    isPlaying = !pause;
+    document.getElementById('btn-play').textContent = isPlaying ? '暂停' : '继续';
+    const ok = playAnim(name, 0, seekSec);
+    renderer.render(scene, camera);
+    return ok;
+  },
+  setCamera: (preset) => {
+    applyCameraPreset(preset, true);
+    renderer.render(scene, camera);
+  },
+  setHudVisible: (visible) => {
+    document.querySelector('.hud-top').style.display = visible ? '' : 'none';
+    document.querySelector('.hud-bottom').style.display = visible ? '' : 'none';
+    renderer.render(scene, camera);
+  },
+  setSkeletonVisible: (visible) => {
+    setSkeletonVisible(visible);
+    renderer.render(scene, camera);
+  },
+};
+</script>
+</body>
+</html>

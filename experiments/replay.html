@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE · 证据回放</title>
+<style>
+:root {color-scheme:dark;--ink:#e9f2f0;--muted:#9eb7b2;--accent:#9af2ce;--line:#314941}
+*{box-sizing:border-box}
+body{margin:0;background:#0e1815;color:var(--ink);font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:48px 24px}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{color:var(--accent);letter-spacing:.25em;font:700 13px Consolas,monospace}
+h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.055em;line-height:1.1;margin:10px 0}
+p{margin:.45rem 0}.muted,small{color:var(--muted)}
+select,button{border:1px solid var(--line);border-radius:9px;background:#20342e;color:var(--ink);font:inherit;padding:8px 12px}
+button:disabled{opacity:.38}button:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:24px}
+section,aside{background:#15241f;border:1px solid var(--line);border-radius:16px;padding:24px}
+h2{font-size:18px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;padding:10px;background:#101c18;border-radius:12px}
+.cell{display:grid;place-items:center;aspect-ratio:1;background:#21352d;border-radius:6px;color:#c9dcd6;font:700 clamp(9px,1.5vw,17px) Consolas,monospace}
+.wall{background:#0b1210}.shelf{background:#46594c}.route{background:#345e50}.pose{background:#9af2ce;color:#10372a}.hit{outline:2px solid #ffc985;outline-offset:-2px}
+.actions{display:flex;justify-content:space-between;align-items:center;margin:14px 0 0;gap:8px}
+strong{color:var(--accent)}
+ol{padding-left:26px}li{margin:9px 0}
+@media(max-width:760px){main{padding:26px 16px}.layout{grid-template-columns:1fr}section,aside{padding:16px}}
+</style>
+</head>
+<body><main>
+<header>
+  <div><div class="brand">TRACE / DETECTIVE</div><h1>证据回放</h1><p class="muted">从同一场寻物任务查看移动、观测和误判。<a href="./home-cat.html" style="color:var(--accent);margin-left:10px">3D 家庭猫咪验证 →</a></p></div>
+  <label>样例场景 <select id="episode"></select></label>
+</header>
+<div class="layout">
+<section aria-labelledby="map-title">
+  <h2 id="map-title">微缩住宅 · 栅格视图</h2>
+  <div id="grid" class="grid" aria-hidden="true"></div>
+  <div class="actions"><button id="back">上一步</button><strong id="step"></strong><button id="next">下一步</button></div>
+  <p><small>圆点为观察位，字母为候选物位，金边为本次正匹配。</small></p>
+</section>
+<aside>
+  <h2>搜索记录</h2>
+  <p id="strategy" class="muted"></p>
+  <p id="result" aria-live="polite"></p>
+  <ol id="log"></ol>
+  <p><small>观测由固定种子生成。场景用于比较搜索策略和回放文案。</small></p>
+</aside>
+</div>
+<script src="examples.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+const slots = [[2,1],[8,1],[2,7],[8,7],[3,3],[7,5]];
+const slotNames = 'ABCDEF';
+const policies = {active:'主动选点','active-confirm':'主动选点 · 二次确认',fixed:'固定视角',nearest:'最近视角'};
+const sceneNames = {unchanged:'物品未移动',moved:'物品被移走',cluttered:'遮挡与相似物',missing:'物品不在场景'};
+const same = (a,b) => a?.[0] === b?.[0] && a?.[1] === b?.[1];
+const label = slot => slotNames[slots.findIndex(point => same(point,slot))];
+let episodeIndex = 0;
+let step = 0;
+
+function render() {
+  const episode = examples[episodeIndex];
+  const events = episode.events.slice(0,step);
+  const frame = events.at(-1);
+  const position = frame?.view ?? [5,4];
+  const route = events.flatMap(event => event.route);
+  const grid = byId('grid');
+  grid.replaceChildren();
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 11; x++) {
+      const point = [x,y];
+      const cell = document.createElement('span');
+      cell.className = 'cell';
+      if (episode.obstacles.some(wall => same(point,wall))) cell.classList.add('wall');
+      const slot = label(point);
+      if (slot) { cell.classList.add('shelf'); cell.textContent = slot; }
+      if (route.some(tile => same(point,tile))) cell.classList.add('route');
+      if (frame?.observations.some(reading => reading.match && same(point,reading.slot))) cell.classList.add('hit');
+      if (same(point,position)) { cell.classList.add('pose'); cell.textContent = '●'; }
+      grid.append(cell);
+    }
+  }
+  const finished = step === episode.events.length;
+  const choice = episode.chosen ? '报告位置 ' + label(episode.chosen)
+    : episode.asked_user ? '请求用户提供线索' : '覆盖充分，暂缓提醒';
+  const fact = episode.actual ? '真实位置 ' + label(episode.actual) : '物品不在场景';
+  byId('step').textContent = step + ' / ' + episode.events.length + ' 次观察';
+  byId('strategy').textContent = policies[episode.policy] + ' · 场景 ' + episode.index;
+  byId('result').textContent = finished ? choice + '。仿真标签：' + fact + '。'
+    : step ? '当前观察位置 (' + position.join(', ') + ')' : '从出发点开始';
+  byId('log').replaceChildren(...events.map((event,i) => {
+    const item = document.createElement('li');
+    const readings = event.observations.map(reading => label(reading.slot) + (reading.match ? ' 匹配' : ' 未匹配'));
+    item.textContent = '观察 ' + (i+1) + ' · 移动 ' + (event.route.length-1) + ' 格 · ' + readings.join('、');
+    return item;
+  }));
+  byId('back').disabled = step === 0;
+  byId('next').disabled = finished;
+}
+for (const [i,episode] of examples.entries()) {
+  byId('episode').add(new Option(sceneNames[episode.kind] + ' · ' + policies[episode.policy], i));
+}
+byId('episode').addEventListener('change', event => { episodeIndex=Number(event.target.value);step=0;render(); });
+byId('back').addEventListener('click', () => { step--;render(); });
+byId('next').addEventListener('click', () => { step++;render(); });
+render();
+</script>
+</main></body></html>
