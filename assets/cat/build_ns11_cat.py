@@ -192,16 +192,16 @@ def build_ns11_textures(pos_map, nrm_map, res=2048):
     )
 
     tip_strength = (
-        dorsal * (0.62 + 0.16 * clump)
-        + upper_flank * (0.34 + 0.12 * clump)
-        + crown * 0.36
-        + ear_outer * 0.52
-        + tail_dorsal * 0.66
-        + tail_tip * 0.80
+        dorsal * (0.74 + 0.16 * clump)
+        + upper_flank * (0.44 + 0.14 * clump)
+        + crown * 0.44
+        + ear_outer * 0.62
+        + tail_dorsal * 0.72
+        + tail_tip * 0.86
     )
-    tip_mask = np.clip(tip_strength * (0.30 + 0.70 * sharp_strand) * (1.0 - 0.92 * white_keep), 0.0, 0.86)
+    tip_mask = np.clip(tip_strength * (0.36 + 0.64 * sharp_strand) * (1.0 - 0.92 * white_keep), 0.0, 0.88)
 
-    charcoal = np.array([0.20, 0.21, 0.23], dtype=np.float32)
+    charcoal = np.array([0.17, 0.18, 0.20], dtype=np.float32)
     albedo = undercoat * (1.0 - tip_mask[..., None]) + charcoal * tip_mask[..., None]
 
     # Soft blush-pink inner ear concavity
@@ -438,10 +438,10 @@ def build_eyes_and_whiskers(iris_img, scale, min_z):
     liner_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.45
 
     parts = {}
-    # Slightly recessed, well-proportioned British Shorthair eyes (no bulging marble look!)
-    radius = 0.0475 * scale
+    # Well-proportioned, soulful British Shorthair eyes (large & warm, never bulging!)
+    radius = 0.0492 * scale
     for side, ex in (("L", 0.0860), ("R", -0.0880)):
-        c = to_m(ex, -0.836, 0.415)
+        c = to_m(ex, -0.839, 0.416)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, radius=radius, location=c)
         eye = bpy.context.active_object
         eye.name = f"EyeMesh{side}"
@@ -536,11 +536,12 @@ def build_eyes_and_whiskers(iris_img, scale, min_z):
 
 def build_quadruped_armature(scale, min_z):
     """
-    Build 27-bone quadruped cat skeleton matching Issue #1 Phase 1 requirements:
-    Root, Pelvis, Spine, Chest, Neck, Head, EarL/R, EyeL/R, EyelidL/R,
-    ScapulaL/R -> UpperArmL/R -> ForearmL/R -> PawL/R,
-    ThighL/R -> ShinL/R -> HindPawL/R,
-    Tail1 -> Tail2 -> Tail3.
+    Build 40-bone anatomically accurate digitigrade feline quadruped skeleton (Rigify Cat Meta-Rig inspired):
+      - Core/Spine (8): Root, Pelvis, Spine1 (lumbar), Spine2 (thoracic), Chest, Neck1, Neck2, Head
+      - Head/Face (9): Jaw, EarBaseL/R, EarTipL/R, EyeL/R, EyelidL/R (aligned to exact eyeball centers)
+      - Front Limbs (10): ScapulaL/R -> UpperArmL/R -> ForearmL/R -> WristL/R -> PawL/R
+      - Hind Limbs (8): ThighL/R -> ShinL/R -> HockL/R (metatarsus!) -> HindPawL/R
+      - Tail (5): Tail1 -> Tail2 -> Tail3 -> Tail4 -> Tail5
     """
     def p(x, y, z):
         return Vector((x * scale, y * scale, (z - min_z) * scale))
@@ -552,44 +553,57 @@ def build_quadruped_armature(scale, min_z):
     bpy.ops.object.mode_set(mode="EDIT")
     eb = arm_data.edit_bones
 
-    def add_bone(name, head, tail, parent=None, connected=False):
+    def add_bone(name, head, tail, parent=None, connected=False, roll_axis=None):
         b = eb.new(name)
         b.head = head
         b.tail = tail
         if parent is not None:
             b.parent = parent
             b.use_connect = connected
+        if roll_axis is not None:
+            b.align_roll(Vector(roll_axis))
         return b
 
-    root = add_bone("Root", p(0, 0, -0.7233), p(0, -0.15, -0.7233))
-    pelvis = add_bone("Pelvis", p(0, 0.30, -0.04), p(0, 0.08, -0.02), root)
-    spine = add_bone("Spine", p(0, 0.08, -0.02), p(0, -0.18, 0.02), pelvis, True)
-    chest = add_bone("Chest", p(0, -0.18, 0.02), p(0, -0.45, 0.08), spine, True)
-    neck = add_bone("Neck", p(0, -0.45, 0.08), p(0, -0.62, 0.28), chest, True)
-    head = add_bone("Head", p(0, -0.62, 0.28), p(0, -0.88, 0.38), neck, True)
+    # Ground root & flexible multi-segment feline spine + 2-segment neck
+    root = add_bone("Root", p(0, 0.0, -0.7233), p(0, -0.18, -0.7233))
+    pelvis = add_bone("Pelvis", p(0, 0.34, -0.04), p(0, 0.16, -0.025), root)
+    spine1 = add_bone("Spine1", p(0, 0.16, -0.025), p(0, -0.04, -0.005), pelvis, True)
+    spine2 = add_bone("Spine2", p(0, -0.04, -0.005), p(0, -0.25, 0.030), spine1, True)
+    chest = add_bone("Chest", p(0, -0.25, 0.030), p(0, -0.46, 0.090), spine2, True)
+    neck1 = add_bone("Neck1", p(0, -0.46, 0.090), p(0, -0.56, 0.195), chest, True)
+    neck2 = add_bone("Neck2", p(0, -0.56, 0.195), p(0, -0.64, 0.295), neck1, True)
+    head = add_bone("Head", p(0, -0.64, 0.295), p(0, -0.88, 0.390), neck2, True)
+    add_bone("Jaw", p(0, -0.76, 0.295), p(0, -0.89, 0.285), head)
 
-    # Ears, Eyes, Eyelids
+    # 2-segment expressive ears, exact-pivot eyes & eyelids, 5-bone digitigrade front limbs, 4-bone digitigrade hind limbs
     for side, sgn in (("L", 1.0), ("R", -1.0)):
-        add_bone(f"Ear{side}", p(sgn * 0.16, -0.68, 0.54), p(sgn * 0.24, -0.68, 0.72), head)
-        ex = 0.0865 if side == "L" else -0.0885
-        add_bone(f"Eye{side}", p(ex, -0.848, 0.422), p(ex, -0.92, 0.422), head)
-        add_bone(f"Eyelid{side}", p(ex, -0.848, 0.422), p(ex, -0.91, 0.445), head)
+        ear_b = add_bone(f"EarBase{side}", p(sgn * 0.145, -0.68, 0.525), p(sgn * 0.195, -0.68, 0.635), head)
+        add_bone(f"EarTip{side}", p(sgn * 0.195, -0.68, 0.635), p(sgn * 0.235, -0.68, 0.725), ear_b, True)
 
-        # Front limbs with Scapula
-        scap = add_bone(f"Scapula{side}", p(sgn * 0.12, -0.34, 0.14), p(sgn * 0.14, -0.42, -0.08), chest)
-        uarm = add_bone(f"UpperArm{side}", p(sgn * 0.14, -0.42, -0.08), p(sgn * 0.13, -0.38, -0.36), scap, True)
-        farm = add_bone(f"Forearm{side}", p(sgn * 0.13, -0.38, -0.36), p(sgn * 0.13, -0.42, -0.66), uarm, True)
-        add_bone(f"Paw{side}", p(sgn * 0.13, -0.42, -0.66), p(sgn * 0.13, -0.52, -0.71), farm, True)
+        # Match exact eyeball center from build_eyes_and_whiskers: (ex, -0.839, 0.416)
+        ex = 0.0860 if side == "L" else -0.0880
+        add_bone(f"Eye{side}", p(ex, -0.839, 0.416), p(ex, -0.908, 0.416), head)
+        add_bone(f"Eyelid{side}", p(ex, -0.839, 0.416), p(ex, -0.900, 0.437), head)
 
-        # Hind limbs
-        thigh = add_bone(f"Thigh{side}", p(sgn * 0.14, 0.32, -0.06), p(sgn * 0.14, 0.26, -0.36), pelvis)
-        shin = add_bone(f"Shin{side}", p(sgn * 0.14, 0.26, -0.36), p(sgn * 0.13, 0.35, -0.66), thigh, True)
-        add_bone(f"HindPaw{side}", p(sgn * 0.13, 0.35, -0.66), p(sgn * 0.13, 0.24, -0.71), shin, True)
+        # Front limbs: Scapula -> UpperArm (angled back to elbow) -> Forearm (vertical) -> Wrist (carpus) -> Paw (toes)
+        scap = add_bone(f"Scapula{side}", p(sgn * 0.115, -0.32, 0.145), p(sgn * 0.138, -0.43, -0.070), chest)
+        uarm = add_bone(f"UpperArm{side}", p(sgn * 0.138, -0.43, -0.070), p(sgn * 0.132, -0.36, -0.340), scap, True)
+        farm = add_bone(f"Forearm{side}", p(sgn * 0.132, -0.36, -0.340), p(sgn * 0.130, -0.41, -0.585), uarm, True)
+        wrist = add_bone(f"Wrist{side}", p(sgn * 0.130, -0.41, -0.585), p(sgn * 0.130, -0.44, -0.680), farm, True)
+        add_bone(f"Paw{side}", p(sgn * 0.130, -0.44, -0.680), p(sgn * 0.130, -0.535, -0.715), wrist, True)
 
-    # 3-segment tail
-    t1 = add_bone("Tail1", p(0, 0.56, -0.06), p(0, 0.70, -0.09), pelvis)
-    t2 = add_bone("Tail2", p(0, 0.70, -0.09), p(0, 0.83, -0.11), t1, True)
-    add_bone("Tail3", p(0, 0.83, -0.11), p(0, 0.95, -0.10), t2, True)
+        # Hind limbs (digitigrade Z-chain!): Thigh -> Shin -> Hock (metatarsus) -> HindPaw (toes)
+        thigh = add_bone(f"Thigh{side}", p(sgn * 0.138, 0.31, -0.055), p(sgn * 0.138, 0.24, -0.325), pelvis)
+        shin = add_bone(f"Shin{side}", p(sgn * 0.138, 0.24, -0.325), p(sgn * 0.132, 0.39, -0.535), thigh, True)
+        hock = add_bone(f"Hock{side}", p(sgn * 0.132, 0.39, -0.535), p(sgn * 0.130, 0.33, -0.680), shin, True)
+        add_bone(f"HindPaw{side}", p(sgn * 0.130, 0.33, -0.680), p(sgn * 0.130, 0.225, -0.715), hock, True)
+
+    # 5-segment fluid feline tail
+    t1 = add_bone("Tail1", p(0, 0.54, -0.055), p(0, 0.635, -0.075), pelvis)
+    t2 = add_bone("Tail2", p(0, 0.635, -0.075), p(0, 0.725, -0.095), t1, True)
+    t3 = add_bone("Tail3", p(0, 0.725, -0.095), p(0, 0.810, -0.108), t2, True)
+    t4 = add_bone("Tail4", p(0, 0.810, -0.108), p(0, 0.890, -0.110), t3, True)
+    add_bone("Tail5", p(0, 0.890, -0.110), p(0, 0.965, -0.095), t4, True)
 
     bpy.ops.object.mode_set(mode="OBJECT")
     return arm_obj
@@ -597,10 +611,10 @@ def build_quadruped_armature(scale, min_z):
 
 def skin_cat_to_armature(body_obj, parts, arm_obj):
     """
-    Assign smooth anatomical skin weights (<= 4 influences per vertex for WebGL/glTF) to body_obj,
+    Assign anatomically isolated capsule-distance skin weights + 2-pass topological Laplacian
+    weight smoothing (<= 4 influences per vertex for WebGL/glTF) to body_obj,
     and bone-parent eyes, eyelids, eyeliner rims, and whiskers directly to their bones.
     """
-    # Collect bone segment geometry (head, tail) in world space for smooth capsule-distance skinning
     deform_bones = [
         b.name for b in arm_obj.data.bones
         if b.name not in ("Root", "EyeL", "EyeR", "EyelidL", "EyelidR")
@@ -614,7 +628,16 @@ def skin_cat_to_armature(body_obj, parts, arm_obj):
     vgs = {name: body_obj.vertex_groups.new(name=name) for name in deform_bones}
 
     mesh = body_obj.data
-    # Limb/region radii & sharpness tuned so legs never grab torso and ears never grab cheeks
+    n_verts = len(mesh.vertices)
+    raw_weights = [None] * n_verts
+
+    # Build vertex adjacency for smooth topological Laplacian weight relaxation across joints
+    adj = [[] for _ in range(n_verts)]
+    for e in mesh.edges:
+        a_i, b_i = e.vertices[0], e.vertices[1]
+        adj[a_i].append(b_i)
+        adj[b_i].append(a_i)
+
     for v in mesh.vertices:
         co = v.co
         weights = {}
@@ -625,33 +648,63 @@ def skin_cat_to_armature(body_obj, parts, arm_obj):
             closest = a + ab * t
             d = (co - closest).length
 
-            # Regional bias to keep left/right limbs cleanly separated
-            if name.endswith("L") and co.x < -0.005:
+            # Strict anatomical isolation so left/right legs, front/hind limbs, ears, jaw & tail never bleed
+            if name.endswith("L") and co.x < -0.004:
+                d += 0.14
+            elif name.endswith("R") and co.x > 0.004:
+                d += 0.14
+            if name.startswith(("Paw", "Wrist", "Forearm", "UpperArm", "Scapula")) and co.y > 0.01:
                 d += 0.12
-            elif name.endswith("R") and co.x > 0.005:
+            if name.startswith(("HindPaw", "Hock", "Shin", "Thigh")) and co.y < -0.02:
                 d += 0.12
-            if name.startswith(("Paw", "Forearm", "UpperArm", "Scapula")) and co.y > 0.0:
-                d += 0.10
-            if name.startswith(("HindPaw", "Shin", "Thigh")) and co.y < -0.02:
-                d += 0.10
-            if name.startswith("Tail") and co.y < 0.11:
-                d += 0.15
-            if name.startswith("Ear") and co.z < 0.27:
+            if name.startswith("Tail") and co.y < 0.105:
+                d += 0.16
+            if name.startswith("Ear") and co.z < 0.265:
+                d += 0.14
+            if name == "Jaw" and (co.z > 0.225 or co.y > -0.14):
                 d += 0.12
 
-            sigma = 0.024 if name.startswith(("Ear", "Paw", "HindPaw", "Tail")) else (0.065 if name in ("Pelvis", "Spine", "Chest") else 0.052)
+            if name.startswith(("Ear", "Paw", "Wrist", "Hock", "HindPaw", "Tail", "Jaw")):
+                sigma = 0.021
+            elif name in ("Pelvis", "Spine1", "Spine2", "Chest"):
+                sigma = 0.056
+            elif name in ("Neck1", "Neck2", "Head"):
+                sigma = 0.046
+            else:
+                sigma = 0.040
             w = math.exp(-((d / sigma) ** 2))
             if w > 1e-4:
                 weights[name] = w
 
-        # Keep top 4 weights and normalize
         top = sorted(weights.items(), key=lambda kv: kv[1], reverse=True)[:4]
         total = sum(w for _, w in top)
         if total <= 1e-6:
-            vgs["Spine"].add([v.index], 1.0, "REPLACE")
+            raw_weights[v.index] = {"Spine1": 1.0}
         else:
-            for name, w in top:
-                vgs[name].add([v.index], w / total, "REPLACE")
+            raw_weights[v.index] = {name: w / total for name, w in top}
+
+    # 2 iterations of gentle Laplacian weight smoothing for silky-smooth joint bending (zero creases!)
+    cur = raw_weights
+    for _ in range(2):
+        nxt = [None] * n_verts
+        for i in range(n_verts):
+            nbrs = adj[i]
+            if not nbrs:
+                nxt[i] = cur[i]
+                continue
+            acc = {k: v * 0.62 for k, v in cur[i].items()}
+            share = 0.38 / len(nbrs)
+            for nb in nbrs:
+                for k, v in cur[nb].items():
+                    acc[k] = acc.get(k, 0.0) + v * share
+            top = sorted(acc.items(), key=lambda kv: kv[1], reverse=True)[:4]
+            tot = sum(w for _, w in top)
+            nxt[i] = {k: w / tot for k, w in top} if tot > 1e-6 else cur[i]
+        cur = nxt
+
+    for i, wmap in enumerate(cur):
+        for name, w in wmap.items():
+            vgs[name].add([i], w, "REPLACE")
 
     body_obj.parent = arm_obj
     mod = body_obj.modifiers.new("Armature", "ARMATURE")
@@ -729,20 +782,30 @@ def create_animations(arm_obj):
 
     # --- 1. Idle_Breathe (0..96) ---
     arm_obj.animation_data.action = bpy.data.actions.new("Idle_Breathe")
-    idle_bones = ["Spine", "Chest", "Neck", "Head", "EarL", "EarR", "EyelidL", "EyelidR", "Tail1", "Tail2", "Tail3"]
+    idle_bones = [
+        "Spine1", "Spine2", "Chest", "Neck1", "Neck2", "Head", "Jaw",
+        "EarBaseL", "EarTipL", "EarBaseR", "EarTipR",
+        "EyelidL", "EyelidR",
+        "Tail1", "Tail2", "Tail3", "Tail4", "Tail5",
+    ]
     for f in range(0, 97, 4):
         clear_pose()
         u = (f / 96.0) * 2.0 * math.pi
-        pb["Chest"].scale = (1.0 + 0.014 * math.sin(u * 2), 1.0, 1.0 + 0.012 * math.sin(u * 2))
-        pb["Spine"].rotation_euler.x = 0.012 * math.sin(u * 2)
-        pb["Head"].rotation_euler.x = 0.025 * math.sin(u)
-        pb["Head"].rotation_euler.z = 0.04 * math.sin(u)
-        pb["EarL"].rotation_euler.z = 0.05 * math.sin(u * 2 + 0.4)
-        pb["EarR"].rotation_euler.z = -0.05 * math.sin(u * 2 + 1.2)
-        pb["Tail1"].rotation_euler.z = 0.14 * math.sin(u)
-        pb["Tail2"].rotation_euler.z = 0.22 * math.sin(u - 0.5)
-        pb["Tail3"].rotation_euler.z = 0.28 * math.sin(u - 1.0)
-        # Natural blink around frame 52..60
+        breath = math.sin(u * 2.0)
+        pb["Chest"].scale = (1.0 + 0.015 * breath, 1.0, 1.0 + 0.013 * breath)
+        pb["Spine2"].scale = (1.0 + 0.010 * breath, 1.0, 1.0 + 0.008 * breath)
+        pb["Spine1"].rotation_euler.x = 0.010 * breath
+        pb["Spine2"].rotation_euler.x = -0.008 * breath
+        pb["Neck1"].rotation_euler.x = 0.012 * math.sin(u)
+        pb["Neck2"].rotation_euler.z = 0.018 * math.sin(u)
+        pb["Head"].rotation_euler.x = 0.018 * math.sin(u - 0.3)
+        pb["Head"].rotation_euler.z = 0.028 * math.sin(u)
+        pb["EarBaseL"].rotation_euler.z = 0.045 * math.sin(u * 2 + 0.4)
+        pb["EarTipL"].rotation_euler.x = 0.035 * math.sin(u * 2 + 0.9)
+        pb["EarBaseR"].rotation_euler.z = -0.045 * math.sin(u * 2 + 1.2)
+        pb["EarTipR"].rotation_euler.x = 0.035 * math.sin(u * 2 + 1.7)
+        for idx, amp in enumerate((0.10, 0.14, 0.18, 0.21, 0.23), start=1):
+            pb[f"Tail{idx}"].rotation_euler.z = amp * math.sin(u - (idx - 1) * 0.42)
         if 52 <= f <= 60:
             blink_u = math.sin(((f - 52) / 8.0) * math.pi)
             for s in ("L", "R"):
@@ -752,124 +815,147 @@ def create_animations(arm_obj):
 
     # --- 2. Blink (0..16) ---
     arm_obj.animation_data.action = bpy.data.actions.new("Blink")
-    blink_bones = ["EyelidL", "EyelidR", "EarL", "EarR"]
+    blink_bones = ["EyelidL", "EyelidR", "EarBaseL", "EarTipL", "EarBaseR", "EarTipR"]
     for f in range(0, 17, 2):
         clear_pose()
         u = math.sin((f / 16.0) * math.pi)
         for s in ("L", "R"):
             pb[f"Eyelid{s}"].rotation_euler.x = OPEN_LID_X + BLINK_DELTA_X * (u ** 1.3)
-        pb["EarL"].rotation_euler.z = 0.04 * u
-        pb["EarR"].rotation_euler.z = -0.04 * u
+        pb["EarBaseL"].rotation_euler.z = 0.035 * u
+        pb["EarTipL"].rotation_euler.x = 0.025 * u
+        pb["EarBaseR"].rotation_euler.z = -0.035 * u
+        pb["EarTipR"].rotation_euler.x = 0.025 * u
         key_all(f, blink_bones)
     finalize_action("Blink", 0, 16)
 
     # --- 3. LookAround (0..88) ---
     arm_obj.animation_data.action = bpy.data.actions.new("LookAround")
-    look_bones = ["Neck", "Head", "EyeL", "EyeR", "EarL", "EarR", "EyelidL", "EyelidR", "Tail1", "Tail2"]
+    look_bones = [
+        "Spine2", "Chest", "Neck1", "Neck2", "Head",
+        "EyeL", "EyeR", "EyelidL", "EyelidR",
+        "EarBaseL", "EarTipL", "EarBaseR", "EarTipR",
+        "Tail1", "Tail2", "Tail3", "Tail4", "Tail5",
+    ]
     for f in range(0, 89, 4):
         clear_pose()
         u = (f / 88.0) * 2.0 * math.pi
-        yaw = 0.34 * math.sin(u)
-        pb["Neck"].rotation_euler.z = yaw * 0.42
-        pb["Head"].rotation_euler.z = yaw * 0.58
-        pb["Head"].rotation_euler.y = 0.08 * math.sin(u)
-        pb["Head"].rotation_euler.x = -0.05 * math.cos(u * 2)
+        yaw = 0.36 * math.sin(u)
+        pb["Chest"].rotation_euler.z = yaw * 0.08
+        pb["Neck1"].rotation_euler.z = yaw * 0.26
+        pb["Neck2"].rotation_euler.z = yaw * 0.30
+        pb["Head"].rotation_euler.z = yaw * 0.44
+        pb["Head"].rotation_euler.y = 0.07 * math.sin(u)
+        pb["Head"].rotation_euler.x = -0.045 * math.cos(u * 2)
         for s in ("L", "R"):
-            pb[f"Eye{s}"].rotation_euler.z = yaw * 0.28
-        pb["EarL"].rotation_euler.z = 0.10 * max(0.0, math.sin(u))
-        pb["EarR"].rotation_euler.z = -0.10 * max(0.0, -math.sin(u))
-        pb["Tail1"].rotation_euler.z = 0.12 * math.sin(u)
-        pb["Tail2"].rotation_euler.z = 0.18 * math.sin(u - 0.6)
+            pb[f"Eye{s}"].rotation_euler.z = yaw * 0.24
+        pb["EarBaseL"].rotation_euler.z = 0.11 * max(0.0, math.sin(u))
+        pb["EarTipL"].rotation_euler.z = 0.06 * max(0.0, math.sin(u))
+        pb["EarBaseR"].rotation_euler.z = -0.11 * max(0.0, -math.sin(u))
+        pb["EarTipR"].rotation_euler.z = -0.06 * max(0.0, -math.sin(u))
+        for idx, amp in enumerate((0.09, 0.12, 0.15, 0.17, 0.19), start=1):
+            pb[f"Tail{idx}"].rotation_euler.z = amp * math.sin(u - (idx - 1) * 0.45)
         key_all(f, look_bones)
     finalize_action("LookAround", 0, 88)
 
-    # --- 4. TailWag (0..68) ---
+    # --- 4. TailWag (0..68 — silky 5-segment feline S-wave tail propagation) ---
     arm_obj.animation_data.action = bpy.data.actions.new("TailWag")
-    tail_bones = ["Pelvis", "Tail1", "Tail2", "Tail3", "EyelidL", "EyelidR"]
+    tail_bones = ["Pelvis", "Spine1", "Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "EyelidL", "EyelidR"]
     for f in range(0, 69, 4):
         clear_pose()
         u = (f / 68.0) * 2.0 * math.pi
-        pb["Pelvis"].rotation_euler.z = 0.03 * math.sin(u)
-        pb["Tail1"].rotation_euler.z = 0.32 * math.sin(u)
-        pb["Tail1"].rotation_euler.x = 0.18 + 0.06 * math.cos(u)
-        pb["Tail2"].rotation_euler.z = 0.44 * math.sin(u - 0.65)
-        pb["Tail2"].rotation_euler.x = 0.10 * math.cos(u - 0.4)
-        pb["Tail3"].rotation_euler.z = 0.52 * math.sin(u - 1.3)
+        pb["Pelvis"].rotation_euler.z = 0.025 * math.sin(u)
+        pb["Spine1"].rotation_euler.z = -0.015 * math.sin(u)
+        for idx, (amp_z, amp_x, phase) in enumerate(
+            ((0.24, 0.12, 0.0), (0.30, 0.07, 0.48), (0.35, 0.05, 0.96), (0.38, 0.04, 1.44), (0.40, 0.03, 1.92)),
+            start=1,
+        ):
+            pb[f"Tail{idx}"].rotation_euler.z = amp_z * math.sin(u - phase)
+            pb[f"Tail{idx}"].rotation_euler.x = amp_x + 0.04 * math.cos(u - phase)
         key_all(f, tail_bones)
     finalize_action("TailWag", 0, 68)
 
-    # --- 5. Walk (0..30 — 4-beat lateral feline walk: HindL -> FrontL -> HindR -> FrontR) ---
+    # --- 5. Walk (0..30 — 4-beat lateral digitigrade feline walk with Scapula glide, Wrist flex & Hock spring!) ---
     arm_obj.animation_data.action = bpy.data.actions.new("Walk")
     walk_bones = [
-        "Pelvis", "Spine", "Chest", "Neck", "Head", "EyelidL", "EyelidR",
-        "ScapulaL", "UpperArmL", "ForearmL", "PawL",
-        "ScapulaR", "UpperArmR", "ForearmR", "PawR",
-        "ThighL", "ShinL", "HindPawL",
-        "ThighR", "ShinR", "HindPawR",
-        "Tail1", "Tail2", "Tail3",
+        "Pelvis", "Spine1", "Spine2", "Chest", "Neck1", "Neck2", "Head", "EyelidL", "EyelidR",
+        "ScapulaL", "UpperArmL", "ForearmL", "WristL", "PawL",
+        "ScapulaR", "UpperArmR", "ForearmR", "WristR", "PawR",
+        "ThighL", "ShinL", "HockL", "HindPawL",
+        "ThighR", "ShinR", "HockR", "HindPawR",
+        "Tail1", "Tail2", "Tail3", "Tail4", "Tail5",
     ]
-    # Phase offsets for lateral sequence walk
     phases = {"HindL": 0.0, "FrontL": -math.pi * 0.5, "HindR": -math.pi, "FrontR": -math.pi * 1.5}
     for f in range(0, 31, 2):
         clear_pose()
         a = (f / 30.0) * 2.0 * math.pi
-        # Subtle vertical walk bob upward (Pelvis local +Z points world -Z, so negative Z lifts slightly above floor!)
-        pb["Pelvis"].location.z = -0.005 * abs(math.sin(a))
-        pb["Pelvis"].rotation_euler.y = 0.035 * math.sin(a)
-        pb["Spine"].rotation_euler.z = 0.04 * math.sin(a)
-        pb["Chest"].rotation_euler.y = -0.03 * math.sin(a)
-        pb["Neck"].rotation_euler.x = -0.03 * math.cos(a)
-        pb["Head"].rotation_euler.x = 0.035 * math.cos(a)  # head stabilization
+        # Subtle feline vertical bob & liquid S-curve spine undulation
+        pb["Pelvis"].location.z = -0.0045 * abs(math.sin(a))
+        pb["Pelvis"].rotation_euler.y = 0.032 * math.sin(a)
+        pb["Spine1"].rotation_euler.z = 0.032 * math.sin(a)
+        pb["Spine2"].rotation_euler.z = 0.028 * math.sin(a - 0.55)
+        pb["Chest"].rotation_euler.y = -0.028 * math.sin(a)
+        pb["Neck1"].rotation_euler.x = -0.022 * math.cos(a)
+        pb["Neck2"].rotation_euler.x = -0.012 * math.cos(a)
+        pb["Head"].rotation_euler.x = 0.034 * math.cos(a)  # feline gaze stabilization
 
         for side in ("L", "R"):
+            # Front digitigrade chain: Scapula -> UpperArm -> Forearm -> Wrist -> Paw
             fp = a + phases[f"Front{side}"]
             f_swing = max(0.0, -math.cos(fp))
-            pb[f"Scapula{side}"].rotation_euler.x = 0.08 * math.sin(fp)
-            pb[f"UpperArm{side}"].rotation_euler.x = 0.30 * math.sin(fp)
-            pb[f"Forearm{side}"].rotation_euler.x = -0.52 * (f_swing ** 0.85)
-            pb[f"Paw{side}"].rotation_euler.x = 0.24 * f_swing
+            pb[f"Scapula{side}"].rotation_euler.x = 0.09 * math.sin(fp)
+            pb[f"UpperArm{side}"].rotation_euler.x = 0.26 * math.sin(fp)
+            pb[f"Forearm{side}"].rotation_euler.x = -0.44 * (f_swing ** 0.85)
+            pb[f"Wrist{side}"].rotation_euler.x = -0.22 * (f_swing ** 0.9)
+            pb[f"Paw{side}"].rotation_euler.x = 0.34 * f_swing
 
+            # Hind digitigrade Z-chain: Thigh -> Shin -> Hock -> HindPaw
             hp = a + phases[f"Hind{side}"]
             h_swing = max(0.0, -math.cos(hp))
-            pb[f"Thigh{side}"].rotation_euler.x = 0.32 * math.sin(hp)
-            pb[f"Shin{side}"].rotation_euler.x = 0.48 * (h_swing ** 0.85)
-            pb[f"HindPaw{side}"].rotation_euler.x = -0.22 * h_swing
+            h_push = max(0.0, math.sin(hp))
+            pb[f"Thigh{side}"].rotation_euler.x = 0.28 * math.sin(hp)
+            pb[f"Shin{side}"].rotation_euler.x = 0.42 * (h_swing ** 0.85)
+            pb[f"Hock{side}"].rotation_euler.x = -0.28 * (h_swing ** 0.9) + 0.14 * h_push
+            pb[f"HindPaw{side}"].rotation_euler.x = -0.16 * h_swing
 
-        pb["Tail1"].rotation_euler.x = 0.14
-        pb["Tail1"].rotation_euler.z = 0.16 * math.sin(a)
-        pb["Tail2"].rotation_euler.z = 0.22 * math.sin(a - 0.6)
-        pb["Tail3"].rotation_euler.z = 0.25 * math.sin(a - 1.2)
+        for idx, amp in enumerate((0.11, 0.15, 0.18, 0.20, 0.22), start=1):
+            pb[f"Tail{idx}"].rotation_euler.x = 0.06 if idx == 1 else 0.02
+            pb[f"Tail{idx}"].rotation_euler.z = amp * math.sin(a - (idx - 1) * 0.45)
         key_all(f, walk_bones)
     finalize_action("Walk", 0, 30)
 
-    # --- 6. Sit (0..40 — smooth sit-down lowering rump while keeping front chest upright & all 4 paws grounded!) ---
+    # --- 6. Sit (0..40 — digitigrade feline haunch fold with Hock tucked & front paws flush on Z=0!) ---
     arm_obj.animation_data.action = bpy.data.actions.new("Sit")
     for f in range(0, 41, 4):
         clear_pose()
         t = min(1.0, f / 24.0)
         s = t * t * (3.0 - 2.0 * t)
-        # Pelvis local +Z points world -Z: small positive location.z lowers rump to floor while front paws stay flush at Z=0
-        pb["Pelvis"].location.z = 0.026 * s
+        pb["Pelvis"].location.z = 0.025 * s
         pb["Pelvis"].location.y = 0.008 * s
         pb["Pelvis"].rotation_euler.x = -0.46 * s
-        pb["Spine"].rotation_euler.x = 0.16 * s
-        pb["Chest"].rotation_euler.x = 0.26 * s
-        pb["Neck"].rotation_euler.x = 0.08 * s
-        pb["Head"].rotation_euler.x = -0.04 * s
+        pb["Spine1"].rotation_euler.x = 0.11 * s
+        pb["Spine2"].rotation_euler.x = 0.14 * s
+        pb["Chest"].rotation_euler.x = 0.20 * s
+        pb["Neck1"].rotation_euler.x = 0.05 * s
+        pb["Neck2"].rotation_euler.x = 0.03 * s
+        pb["Head"].rotation_euler.x = -0.05 * s
 
         for side in ("L", "R"):
-            pb[f"Scapula{side}"].rotation_euler.x = 0.10 * s
-            pb[f"UpperArm{side}"].rotation_euler.x = -0.06 * s
-            pb[f"Forearm{side}"].rotation_euler.x = 0.03 * s
-            # Fold hind thighs forward & tuck shins neatly beside haunches on floor
-            pb[f"Thigh{side}"].rotation_euler.x = 0.84 * s
-            pb[f"Shin{side}"].rotation_euler.x = -0.74 * s
-            pb[f"HindPaw{side}"].rotation_euler.x = 0.22 * s
+            pb[f"Scapula{side}"].rotation_euler.x = 0.09 * s
+            pb[f"UpperArm{side}"].rotation_euler.x = -0.05 * s
+            pb[f"Forearm{side}"].rotation_euler.x = 0.02 * s
+            pb[f"Wrist{side}"].rotation_euler.x = 0.02 * s
+            # True digitigrade hind Z-fold: Thigh forward, Shin tucked back, Hock flat beside haunch!
+            pb[f"Thigh{side}"].rotation_euler.x = 0.80 * s
+            pb[f"Shin{side}"].rotation_euler.x = -0.82 * s
+            pb[f"Hock{side}"].rotation_euler.x = 0.42 * s
+            pb[f"HindPaw{side}"].rotation_euler.x = -0.18 * s
 
-        pb["Tail1"].rotation_euler.x = 0.22 * s
-        pb["Tail1"].rotation_euler.z = 0.58 * s
-        pb["Tail2"].rotation_euler.z = 0.65 * s
-        pb["Tail3"].rotation_euler.z = 0.48 * s + 0.06 * math.sin((f / 40.0) * math.pi * 2) * s
+        pb["Tail1"].rotation_euler.x = 0.16 * s
+        pb["Tail1"].rotation_euler.z = 0.36 * s
+        pb["Tail2"].rotation_euler.z = 0.42 * s
+        pb["Tail3"].rotation_euler.z = 0.38 * s
+        pb["Tail4"].rotation_euler.z = 0.32 * s
+        pb["Tail5"].rotation_euler.z = 0.26 * s + 0.05 * math.sin((f / 40.0) * math.pi * 2) * s
         key_all(f, walk_bones)
     finalize_action("Sit", 0, 40)
 
@@ -982,7 +1068,7 @@ def main():
     for p in body.data.polygons:
         p.use_smooth = True
 
-    print("Building emerald eyes, eyelids, whiskers & 29-bone quadruped rig...")
+    print("Building emerald eyes, eyelids, whiskers & 40-bone digitigrade feline rig...")
     parts = build_eyes_and_whiskers(iris_img, scale, min_z)
     arm_obj = build_quadruped_armature(scale, min_z)
     skin_cat_to_armature(body, parts, arm_obj)

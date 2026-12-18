@@ -166,7 +166,7 @@ button.active {
   <div class="card">
     <div class="brand">TRACE / PHASE 03 · NS11 CAT</div>
     <h1>写实英短银渐层猫 · 家庭场景验证</h1>
-    <p class="sub">纯白底毛 + 背脊/尾尖烟灰毛尖渐变 · 翡翠绿眼 · 29 骨骼 · 6 段烘焙动画</p>
+    <p class="sub">40 根猫科趾行骨架 · 18 层实时 3D 短绒 · 深橄榄翡翠眼 · 6 段烘焙动画</p>
     <a class="nav-link" href="./replay.html">← 返回证据回放 (replay.html)</a>
   </div>
   <div class="card metrics" id="metrics">
@@ -198,6 +198,8 @@ button.active {
       <button data-cam="side">侧面步态</button>
       <button data-cam="back">背部毛色</button>
       <button data-cam="paws">脚掌接地</button>
+      <button id="btn-skel">骨架透视</button>
+      <button id="btn-fur" class="active">3D 毛绒</button>
     </div>
   </div>
 </div>
@@ -602,6 +604,10 @@ let activeAction = null;
 let activeClipName = 'Idle_Breathe';
 let isPlaying = true;
 let catRoot = null;
+let furShells = [];
+let skeletonHelper = null;
+let showSkeleton = false;
+let showFur = true;
 const metrics = {
   ready: false,
   tris: 0,
@@ -673,8 +679,17 @@ loader.load(
           eyeCentersLocal.push(wp.applyMatrix4(invBody));
         }
       }
-      attachSkinnedShellFur(furBodyMesh, eyeCentersLocal, 18, 0.0085);
+      furShells = attachSkinnedShellFur(furBodyMesh, eyeCentersLocal, 18, 0.0085);
     }
+
+    // Build real-time SkeletonHelper overlay (40 digitigrade feline bones, X-ray readable)
+    skeletonHelper = new THREE.SkeletonHelper(catRoot);
+    skeletonHelper.visible = false;
+    skeletonHelper.material.depthTest = false;
+    skeletonHelper.material.transparent = true;
+    skeletonHelper.material.opacity = 0.92;
+    skeletonHelper.renderOrder = 999;
+    scene.add(skeletonHelper);
 
     // Ground standing rest pose flush at Y = 0
     catRoot.updateMatrixWorld(true);
@@ -757,6 +772,23 @@ document.querySelectorAll('#cam-buttons button[data-cam]').forEach(btn => {
   btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
 });
 
+function setSkeletonVisible(v) {
+  showSkeleton = Boolean(v);
+  if (skeletonHelper) skeletonHelper.visible = showSkeleton;
+  // Slightly hide fur shells while inspecting skeleton so inner bone alignment is crystal clear
+  furShells.forEach(s => { s.visible = showFur && !showSkeleton; });
+  document.getElementById('btn-skel').classList.toggle('active', showSkeleton);
+}
+
+function setFurVisible(v) {
+  showFur = Boolean(v);
+  furShells.forEach(s => { s.visible = showFur && !showSkeleton; });
+  document.getElementById('btn-fur').classList.toggle('active', showFur);
+}
+
+document.getElementById('btn-skel').addEventListener('click', () => setSkeletonVisible(!showSkeleton));
+document.getElementById('btn-fur').addEventListener('click', () => setFurVisible(!showFur));
+
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -815,6 +847,10 @@ window.__TRACE_CAT_QA__ = {
   setHudVisible: (visible) => {
     document.querySelector('.hud-top').style.display = visible ? '' : 'none';
     document.querySelector('.hud-bottom').style.display = visible ? '' : 'none';
+    renderer.render(scene, camera);
+  },
+  setSkeletonVisible: (visible) => {
+    setSkeletonVisible(visible);
     renderer.render(scene, camera);
   },
 };

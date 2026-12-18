@@ -9,8 +9,8 @@
   "metrics": {
     "ready": true,
     "tris": 24148,
-    "bones": 29,
-    "glbBytes": 3571624,
+    "bones": 40,
+    "glbBytes": 3670524,
     "clips": [
       "Blink",
       "Idle_Breathe",
@@ -19,10 +19,10 @@
       "TailWag",
       "Walk"
     ],
-    "fps": 144,
-    "frameMs": 6.9,
+    "fps": 81,
+    "frameMs": 12.3,
     "activeClip": "Idle_Breathe",
-    "p95Ms": 7.4
+    "p95Ms": 48.4
   },
   "clipChecks": {
     "Idle_Breathe": true,

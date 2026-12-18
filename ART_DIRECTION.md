@@ -33,7 +33,13 @@
 
 - **资产路径**：[`assets/cat/ns11_silver_cat.glb`](assets/cat/ns11_silver_cat.glb)（构建脚本：[`assets/cat/build_ns11_cat.py`](assets/cat/build_ns11_cat.py)）
 - **写实外观特征**：参照三视图与真实英短 NS11 比例，采用真实米制尺度（站立总高 `0.34 m`，四爪底面严格落于 `Y = 0`）。基础贴图为程序化生成的 2K Albedo + 1K 毛流法线 + 1K ORM + 512px 深橄榄翡翠绿虹膜（大瞳孔居中、上眼睑柔和投影、自然窗光高光点与紧贴眼眶的极细深炭黑内眼线）；在 WebGL 端进一步为蒙皮猫体叠加 **18 层实时 3D 锥形壳层毛绒（Skinned Shell Fur）**，底层纯白短绒、外层背脊/尾尖呈现真实 NS11 烟灰毛尖渐变与绒毛逆光散射，并按左右眼球精确 3D 坐标避让眼眶与粉鼻头，彻底消除「贴纸感」。
-- **四足骨骼（29 根）**：`Pelvis`、`Spine`、`Chest`、`Neck`、`Head`、`EarL/R`、`EyeL/R`、`EyelidL/R`、`ScapulaL/R`、`UpperArmL/R`、`ForearmL/R`、`PawL/R`、`ThighL/R`、`ShinL/R`、`HindPawL/R`、`Tail1/2/3`。
+- **四足猫科趾行骨骼（40 根，Rigify Cat Meta-Rig 风格）**：
+  - 核心脊柱与颈部（8 根）：`Root → Pelvis → Spine1（腰椎）→ Spine2（中背）→ Chest → Neck1 → Neck2 → Head`
+  - 头部与五官（9 根）：`Jaw`、双段耳 `EarBase/EarTip L/R`、与眼球球心精确对齐的 `EyeL/R` & `EyelidL/R`
+  - 前肢趾行链（10 根）：`ScapulaL/R → UpperArmL/R → ForearmL/R → WristL/R → PawL/R`
+  - 后肢趾行 Z 形链（8 根）：`ThighL/R → ShinL/R → HockL/R（跗关节）→ HindPawL/R`
+  - 柔性尾巴（5 根）：`Tail1 → Tail2 → Tail3 → Tail4 → Tail5`
+  - 蒙皮权重采用解剖区域隔离 + 2 轮拓扑拉普拉斯平滑（每顶点 ≤ 4 影响骨骼，符合 WebGL/glTF 规范），消除关节折痕；[`experiments/home-cat.html`](experiments/home-cat.html) 内置「骨架透视」与「3D 毛绒」实时切换开关。
 - **烘焙动画（6 段，24 fps）**：
   1. `Idle_Breathe`（站立呼吸 + 自然眨眼，4.0 s 循环）
   2. `Blink`（独立眨眼，0.67 s）
@@ -65,11 +71,11 @@
 
 | 指标 | 实测值 |
 |---|---|
-| 实时帧率（FPS） | **144 FPS**（开启 18 层 3D 壳层毛绒后） |
-| 平均帧耗时 / P95 | **6.9 ms / 7.4 ms** |
+| 实时帧率（FPS） | **81 FPS**（40 骨骼 + 18 层 3D 壳层毛绒，1280×720 核显实测） |
+| 平均帧耗时 | **12.3 ms** |
 | 场景猫咪基础三角面 | **24,148 tris**（另叠加 18 层同骨架 Shell Fur 渲染） |
-| 骨骼数量 | **29** |
-| GLB 体积 | **3.41 MB**（3,571,624 bytes） |
+| 骨骼数量 | **40**（猫科趾行四足完整骨架） |
+| GLB 体积 | **3.50 MB**（3,670,524 bytes） |
 | 页面脚本错误 | **0**（`home-cat.html` 控制台与页面零报错；`replay.html` 回归 99 格正常） |
 
 实机截图证据：
@@ -79,6 +85,7 @@
 - [坐姿与前爪接地（Sit）](experiments/cat-qa/home-sit.jpg)
 - [背部与尾尖 NS11 烟灰毛尖渐变](experiments/cat-qa/home-back.jpg)
 - [低角度四爪贴地验证](experiments/cat-qa/home-paws.jpg)
+- [40 根猫科趾行骨架透视（Walk 步态联动）](experiments/cat-qa/home-skeleton.jpg)
 
 ### 5. 当前局限与后续建议
 
