@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE 失物侦探 · 消失的红杯</title>
+<meta name="description" content="在微缩家庭中，和启元 T1 一起寻找消失的红杯。体验空间记忆、主动观察和人机协作。">
+<link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#fbf7ef;color:#342b24;font:16px/1.7 system-ui,sans-serif}a{color:inherit;text-decoration:none}button,select{font:inherit;cursor:pointer;color:inherit}button,.pill,select{padding:11px 22px;border-radius:40px;background:transparent;border:1px solid #60412d44;display:inline-block;font-weight:600}button:hover,.pill:hover{background:#463328;color:white}.hot{background:#b53620;color:#fff;border-color:transparent}.wrap{width:min(90%,1240px);margin:auto}.cover{background:#eadbc7;overflow:hidden}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:18px}nav{padding:24px 0;border-bottom:1px solid #54321c2b;font-size:14px}nav a:hover,footer a:hover{text-decoration:underline}.brand{display:flex;align-items:center;gap:12px;font: bold 24px Georgia;letter-spacing:4px}.cup{display:inline-block;width:24px;height:22px;background:#c53b22;border-radius:2px 2px 9px 9px;position:relative;margin-right:6px}.cup:after{content:'';position:absolute;width:10px;height:10px;border:3px solid #c53b22;border-radius:50%;right:-8px;top:2px}.links{display:flex;align-items:center;gap:28px}.hero{display:grid;grid-template-columns:35% 65%;align-items:center;padding:68px 0 80px}.hero img{width:114%;margin-left:-5%;display:block}.copy{position:relative;z-index:1}small{font:bold 12px monospace;letter-spacing:2px;color:#a53420}h1,h2,p{margin:0}h1{font-size:clamp(46px,5vw,78px);letter-spacing:-.05em;line-height:1.2;margin:18px 0 6px}em{font:italic clamp(19px,2vw,28px) Georgia}p{margin:18px 0;color:#675444;max-width:39em}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}section{padding:78px 0}h2{font-size:clamp(28px,3vw,43px);margin-top:6px;line-height:1.35}.split{display:grid;grid-template-columns:1fr 1.5fr;gap:7%;align-items:center}video{display:block;width:100%;border-radius:16px;background:#eadbc7}.dark{background:#173c39;color:#fff5de}.dark p{color:#d2ddd1}.dark small{color:#ecbc80}.dark button,.dark select{border-color:#ffffff60}.dark option{color:#302a23}.dark button:hover{background:#ffebc5;color:#173c39}.lab{border-top:1px solid #ffffff50;margin-top:28px;padding-top:24px}.lab .row{flex-wrap:wrap}#belief{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:32px 0}meter{width:100%;height:20px;display:block;accent-color:#ffba70}meter::-webkit-meter-optimum-value{background:#e6a55b}#events{padding-left:24px;color:#cce2d9}#prompt{font-size:21px}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}.shots img{width:100%;border-radius:12px;display:block;margin-bottom:10px}table{border-collapse:collapse;width:100%}td,th{text-align:right;padding:13px 0;border-bottom:1px solid #66442333}td:first-child,th:first-child{text-align:left}footer{padding:26px 0;border-top:1px solid #66442333;flex-wrap:wrap;font-size:14px}footer a{text-decoration:underline}
+@media(max-width:850px){.hero,.split{grid-template-columns:1fr;gap:24px}.hero{padding:40px 0 20px}.hero img{width:105%;margin-left:-2%}.links{gap:14px}.links a:nth-child(2){display:none}.brand{font-size:18px}.shots{grid-template-columns:1fr}section{padding:48px 0}#belief{grid-template-columns:1fr 1fr}button,select,.pill{padding:10px 14px}nav{gap:6px}.links{font-size:13px}}
+</style></head><body>
+<div class="cover"><div class="wrap"><nav><a class="brand" href="#"><i class="cup"></i>TRACE</a><div class="links"><a href="#play">试一局</a><a href="#film">演示</a><a href="#results">实验</a><a href="https://github.com/ElianGoh/PRIMEBOT-TRACE/tree/release/trace-v0.3.0">GitHub ↗</a></div></nav>
+<div class="hero"><div class="copy"><small>PRIMEBOT T1　 /　 V0.3</small><h1>失物侦探</h1><em>Every object has a story.</em><p>四分钟前，红杯还在书房。现在，纸箱挡住了视线。跟着 T1 换个角度，看看它如何根据新线索改变判断。</p><div class="buttons"><a class="pill hot" href="#play">一起找红杯　→</a><a class="pill" href="#film">▷　看演示 · 85 秒</a></div></div><img src="home.png" alt="T1 在书房、客厅和厨房相连的微缩家庭里"></div></div></div>
+<section id="film" class="wrap split"><div><small>01　/　THE MISSING CUP</small><h2>它为什么要再看一眼？</h2><p>看不见杯子，可能只是被挡住了。T1 会走到侧面复核，再决定该去哪里。你也可以告诉它，最后一次用杯子是在厨房。</p><p>浏览器 3D 仿真录屏 · 无声</p><a class="pill" href="https://github.com/ElianGoh/PRIMEBOT-TRACE/releases/tag/v0.3.0">下载完整原型 ↗</a></div><video controls playsinline preload="none" poster="ask.png" src="demo.mp4"></video></section>
+<div class="dark"><section id="play" class="wrap"><small>02　/　INTERACTIVE CASE</small><h2>把杯子藏起来，轮到 T1 找了。</h2><p>这是 V2 搜索算法的网页版。你知道藏杯地点，T1 只能在抵达观察点后得到模拟结果。每走一步，看看它对各个位置的判断如何变化。</p>
+<div class="lab"><div class="row"><label>红杯　<select id="cup"></select></label><label>纸箱　<select id="box"></select></label><button id="reset">重新布置 ↻</button></div><div id="belief"></div><div aria-live="polite"><strong id="prompt"></strong><div id="choices" class="buttons"></div><ol id="events"></ol></div></div></section></div>
+<section class="wrap"><small>03　/　FIELD NOTES</small><h2>从机器人的高度看这个家</h2><div class="shots"><a href="eye.png"><img loading="lazy" src="eye.png" alt="机器人第一视角">01　书桌前的遮挡</a><a href="ask.png"><img loading="lazy" src="ask.png" alt="证据视角">02　请求一条线索</a><a href="found.png"><img loading="lazy" src="found.png" alt="找到杯子">03　厨房里的红杯</a></div></section>
+<section class="wrap split" id="results"><div><small>04　/　500 PAIRED TRIALS</small><h2>多看几次，少认错几次。</h2><p>同样的 500 组模拟布局中，V2 少了 59 次错误指认，也多了 5 次漏报。它有 433 局向用户提问，实验统一回答“不记得了”。</p><p>实验使用人工设置的感知噪声。正确结案包括确认杯子缺席。尚未验证真实视觉识别和真机行为。</p><a class="pill" href="https://github.com/ElianGoh/PRIMEBOT-TRACE/blob/v0.3.0/PHASE_03_REPORT.md">查阅实验方法 ↗</a></div><table><tr><th>配对仿真</th><th>V1 适配版</th><th>V2</th></tr><tr><td>正确结案率</td><td>71.4%</td><td>82.2%</td></tr><tr><td>错误指认</td><td>103</td><td>44</td></tr><tr><td>漏报</td><td>40</td><td>45</td></tr><tr><td>平均路程</td><td>17.75 m</td><td>18.06 m</td></tr><tr><td>平均观察次数</td><td>3.16</td><td>3.82</td></tr></table></section>
+<footer class="wrap"><b>TRACE　/　失物侦探</b><a href="https://github.com/ElianGoh/PRIMEBOT-TRACE/blob/v0.3.0/THIRD_PARTY_LICENSES.md">素材与许可</a><a href="https://github.com/ElianGoh/PRIMEBOT-TRACE/releases/download/v0.3.0/TRACE-v0.3.0.zip">下载项目 ZIP ↓</a></footer>
+<script type="module">
+import {detective,names,sensor} from './case.js'
+const $=id=>document.getElementById(id)
+let robot,read
+for(let id of ['cup','box']){
+ names.forEach((n,i)=>$(id).add(new Option(n,i)))
+ $(id).add(new Option(id==='cup'?'不在家里':'无遮挡',-1))
+ $(id).onchange=reset
+}
+$('cup').value=3
+function reset(){robot=detective();read=sensor(+$('cup').value,+$('box').value);refresh()}
+function action(label,fn){let el=document.createElement('button');el.textContent=label;el.onclick=fn;$('choices').append(el)}
+function refresh(){
+ const p=robot.plan(),h=robot.history,last=h.at(-1)
+ $('choices').replaceChildren()
+ $('belief').innerHTML=names.map((n,i)=>'<div>'+n+'　'+Math.round(last.w[i]*100)+'%<meter min="0" max="1" value="'+last.w[i]+'"></meter></div>').join('')
+ $('events').innerHTML=h.map(e=>'<li>'+e.text+'</li>').join('')
+ if(p.end){$('prompt').textContent=(last.found?'找到了！'+names[last.i]:'检查结束，没找到红杯')+' · '+last.dist.toFixed(1)+' 米';action('再来一局',reset)}
+ else if(p.ask){$('prompt').textContent='你最后在哪儿用过杯子？';[...names,'不记得了'].forEach((n,i)=>{if(i===4||last.w[i])action(n,()=>{robot.hint(i===4?-1:i);refresh()})})}
+ else{$('prompt').textContent=(p.side?'换到侧面复核':'下一站')+' · '+names[p.i]+'　'+p.cost.toFixed(1)+' 米';action('前往观察 →',()=>{robot.observe(p,read);refresh()})}
+}
+$('reset').onclick=reset;reset()
+</script></body></html>
