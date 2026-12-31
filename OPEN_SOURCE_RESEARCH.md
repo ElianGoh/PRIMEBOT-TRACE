@@ -26,7 +26,7 @@
 |T1 URDF|14 / 0 / 0|17 连杆，17 STL，891,657 三角形|
 |T1 平地 XML|15 / 14 / 0|未走 Web 加载|
 
-四个入口各改变首个铰链 0.05 rad，确认姿态矩阵变化，再积分 10 步至 0.02 秒，位置有限且无 MuJoCo 警告。已查看 [Q1 离屏图](research/cache/q1.png) 和 [T1 离屏图](research/cache/t1.png)。T1 为四足零位。短步通过无法证明站立、步态或变形稳定。模拟第一视角需自行挂载虚拟相机，并标注假设视场，接机时再校准内外参。
+四个入口各改变首个铰链 0.05 rad，确认姿态矩阵变化，再积分 10 步至 0.02 秒，位置有限且无 MuJoCo 警告。已查看 [Q1 离屏图](research/shots/q1.png) 和 [T1 离屏图](research/shots/t1.png)。T1 为四足零位。短步通过无法证明站立、步态或变形稳定。模拟第一视角需自行挂载虚拟相机，并标注假设视场，接机时再校准内外参。
 
 [Three.js 社区讨论](https://discourse.threejs.org/t/urdf-xacro-loader-libraries-for-parsing-and-rendering-robot-kinematic-model-formats/89590) → [urdf-loader](https://github.com/gkjohnson/urdf-loaders) 0.13.1 Apache-2.0。按 README 和 src/URDFLoader.js 的四参数 loadMeshCb 接入 [Three.js](https://github.com/mrdoob/three.js) 0.187.0 MIT 的 STLLoader。用 jsdom 29.1.1 MIT 解析 XML，检查包围盒和关节世界矩阵变化。Node 测试通过，浏览器 GPU 和帧率未测。建议保留原始关节树，按连杆制作低模并比较轮廓误差。
 
